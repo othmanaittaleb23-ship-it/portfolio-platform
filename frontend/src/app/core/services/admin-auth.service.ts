@@ -4,14 +4,13 @@ import { Injectable, signal } from '@angular/core';
   providedIn: 'root'
 })
 export class AdminAuthService {
-  // Utilisation d'un signal Angular pour l'état de connexion
+  // Par défaut, la console d'administration est verrouillée
   isAuthenticated = signal<boolean>(false);
 
   login(password: string): boolean {
-    // Mot de passe simple pour le portfolio (peut être sécurisé davantage)
     if (password === 'admin2026') {
       this.isAuthenticated.set(true);
-      localStorage.setItem('isAdmin', 'true');
+      sessionStorage.setItem('isAdminSession', 'true');
       return true;
     }
     return false;
@@ -19,11 +18,12 @@ export class AdminAuthService {
 
   logout(): void {
     this.isAuthenticated.set(false);
+    sessionStorage.removeItem('isAdminSession');
     localStorage.removeItem('isAdmin');
   }
 
   checkAuth(): boolean {
-    const isSaved = localStorage.getItem('isAdmin') === 'true';
+    const isSaved = sessionStorage.getItem('isAdminSession') === 'true';
     this.isAuthenticated.set(isSaved);
     return isSaved;
   }

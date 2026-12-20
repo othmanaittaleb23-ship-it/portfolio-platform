@@ -5,6 +5,7 @@ export interface Comment {
   author: string;
   content: string;
   date: string;
+  authorAvatar?: string;
 }
 
 export interface BlogPost {
@@ -24,72 +25,152 @@ export interface BlogPost {
   providedIn: 'root'
 })
 export class BlogDataService {
-  private posts = signal<BlogPost[]>([
-    {
-      id: 1,
-      title: 'Conception d’une Architecture Microservices Scalable avec Spring Boot & Docker',
-      summary: 'Retour d’expérience sur la mise en place d’une architecture distribuée, la gestion de la sécurité JWT et la conteneurisation.',
-      content: 'Dans cet article, nous explorons les bonnes pratiques de découpage en microservices, le routage via API Gateway et la centralisation de la sécurité...',
-      category: 'Architecture & DevOps',
-      date: '12 Octobre 2026',
-      readTime: '5 min',
-      likes: 14,
-      isLiked: false,
-      comments: [
-        { id: 1, author: 'Imane', content: 'Super article très clair sur les microservices !', date: '14 Octobre 2026' }
-      ]
-    },
-    {
-      id: 2,
-      title: 'Optimisation des performances Angular : Signals & Standalone Components',
-      summary: 'Comment exploiter la réactivité fine d’Angular et réduire la taille des bundles grâce aux composants autonomes.',
-      category: 'Frontend',
-      date: '02 Octobre 2026',
-      readTime: '4 min',
-      likes: 22,
-      isLiked: false,
-      content: 'Les Signals dans Angular apportent une gestion d’état prévisible et ultra-performante sans surcharger le cycle de détection de changements...',
-      comments: []
+  private readonly STORAGE_KEY = 'oa_portfolio_blogs';
+  private posts = signal<BlogPost[]>(this.loadPosts());
+
+  private loadPosts(): BlogPost[] {
+    const saved = localStorage.getItem(this.STORAGE_KEY);
+    if (saved) {
+      try {
+        return JSON.parse(saved);
+      } catch (e) {
+        console.error('Erreur chargement articles de blog:', e);
+      }
     }
-  ]);
+
+    const defaultPosts: BlogPost[] = [
+      {
+        id: 1,
+        title: 'Designing a Scalable Microservices Architecture with Spring Boot & Docker',
+        summary: 'Lessons learned from implementing a distributed architecture, managing JWT security, and containerization.',
+        content: 'In this article, we explore the best practices for decomposing applications into microservices, routing via API Gateway, centralized security and container deployment in production...',
+        category: 'Architecture & DevOps',
+        date: '12 Octobre 2026',
+        readTime: '5 min',
+        likes: 14,
+        isLiked: false,
+        comments: [
+          {
+            id: 1,
+            author: 'Imane',
+            content: 'Great, very clear article on microservices!',
+            date: '14 Octobre 2026',
+            authorAvatar: 'I'
+          }
+        ]
+      },
+      {
+        id: 2,
+        title: 'Optimizing Angular Performance: Signals & Standalone Components',
+        summary: 'How to leverage Angular\'s fine-grained reactivity and reduce bundle sizes with standalone components.',
+        content: 'The Signals in Angular provide a predictable and ultra-performant state management without overloading the change detection cycle...',
+        category: 'Frontend',
+        date: '02 Octobre 2026',
+        readTime: '4 min',
+        likes: 22,
+        isLiked: false,
+        comments: [
+          {
+            id: 2,
+            author: 'AlexTech',
+            content: 'Signals have completely changed how I manage state in Angular 18+!',
+            date: '04 Octobre 2026',
+            authorAvatar: 'A'
+          }
+        ]
+      }
+    ];
+
+    localStorage.setItem(this.STORAGE_KEY, JSON.stringify(defaultPosts));
+    return defaultPosts;
+  }
+
+  private savePosts(posts: BlogPost[]): void {
+    this.posts.set(posts);
+    localStorage.setItem(this.STORAGE_KEY, JSON.stringify(posts));
+  }
 
   getPosts() {
     return this.posts;
   }
 
-  toggleLike(postId: number) {
-    this.posts.update(currentPosts =>
-      currentPosts.map(post => {
-        if (post.id === postId) {
-          const isLiked = !post.isLiked;
-          return {
-            ...post,
-            isLiked,
-            likes: isLiked ? post.likes + 1 : post.likes - 1
-          };
-        }
-        return post;
-      })
-    );
+  createPost(data: Omit<BlogPost, 'id' | 'likes' | 'comments' | 'isLiked'>): BlogPost {
+    const current = this.posts();
+    const newId = current.length > 0 ? Math.max(...current.map(p => p.id)) + 1 : 1;
+
+    const newPost: BlogPost = {
+      ...data,
+      id: newId,
+      likes: 0,
+      isLiked: false,
+      comments: []
+    };
+
+    const updated = [newPost, ...current];
+    this.savePosts(updated);
+    return newPost;
   }
 
-  addComment(postId: number, author: string, content: string) {
-    this.posts.update(currentPosts =>
-      currentPosts.map(post => {
-        if (post.id === postId) {
-          const newComment: Comment = {
-            id: Date.now(),
-            author,
-            content,
-            date: 'À l’instant'
-          };
-          return {
-            ...post,
-            comments: [...post.comments, newComment]
-          };
-        }
-        return post;
-      })
-    );
+  updatePost(id: number, data: Partial<BlogPost>): void {
+    const updated = this.posts().map(p => {
+      if (p.id === id) {
+        return { ...p, ...data };
+      }
+      return p;
+    });
+    this.savePosts(updated);
+  }
+
+  deletePost(id: number): void {
+    const updated = this.posts().filter(p => p.id !== id);
+    this.savePosts(updated);
+  }
+
+  toggleLike(postId: number) {
+    const updated = this.posts().map(post => {
+      if (post.id === postId) {
+        const isLiked = !post.isLiked;
+        return {
+          ...post,
+          isLiked,
+          likes: isLiked ? post.likes + 1 : Math.max(0, post.likes - 1)
+        };
+      }
+      return post;
+    });
+    this.savePosts(updated);
+  }
+
+  addComment(postId: number, author: string, content: string, authorAvatar?: string) {
+    const updated = this.posts().map(post => {
+      if (post.id === postId) {
+        const newComment: Comment = {
+          id: Date.now(),
+          author,
+          content,
+          date: 'À l’instant',
+          authorAvatar: authorAvatar || author.substring(0, 2).toUpperCase()
+        };
+        return {
+          ...post,
+          comments: [...post.comments, newComment]
+        };
+      }
+      return post;
+    });
+    this.savePosts(updated);
+  }
+
+  deleteComment(postId: number, commentId: number): void {
+    const updated = this.posts().map(post => {
+      if (post.id === postId) {
+        return {
+          ...post,
+          comments: post.comments.filter(c => c.id !== commentId)
+        };
+      }
+      return post;
+    });
+    this.savePosts(updated);
   }
 }

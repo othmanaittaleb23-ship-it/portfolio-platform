@@ -1,7 +1,7 @@
 import { Component, OnInit, inject } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { DomSanitizer, SafeResourceUrl } from '@angular/platform-browser';
-import { ProjectService, Project } from '../../core/services/project.service';
+import { PortfolioApiService, Project } from '../../core/services/portfolio-api.service';
 
 @Component({
   selector: 'app-projects',
@@ -11,16 +11,27 @@ import { ProjectService, Project } from '../../core/services/project.service';
   styleUrl: './projects.component.scss'
 })
 export class ProjectsComponent implements OnInit {
-  private projectService = inject(ProjectService);
+  private portfolioApi = inject(PortfolioApiService);
   private sanitizer = inject(DomSanitizer);
 
   projects: Project[] = [];
+  isLoading: boolean = true;
+  error: string | null = null;
 
   ngOnInit(): void {
-    this.projects = this.projectService.getProjects();
+    this.portfolioApi.getProjects().subscribe({
+      next: (data) => {
+        this.projects = data;
+        this.isLoading = false;
+      },
+      error: (err) => {
+        console.error('Erreur lors du chargement des projets', err);
+        this.error = 'Impossible de charger les projets.';
+        this.isLoading = false;
+      }
+    });
   }
 
-  // Permet de générer une URL sécurisée pour l'iframe YouTube
   getSafeYoutubeUrl(videoId: string): SafeResourceUrl {
     return this.sanitizer.bypassSecurityTrustResourceUrl(
       `https://www.youtube.com/embed/${videoId}`

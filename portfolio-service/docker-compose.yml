@@ -1,0 +1,38 @@
+version: '3.8'
+
+services:
+  portfolio-postgres:
+    image: postgres:16-alpine
+    container_name: portfolio-postgres
+    restart: unless-stopped
+    environment:
+      POSTGRES_DB: portfolio_db
+      POSTGRES_USER: portfolio_user
+      POSTGRES_PASSWORD: portfolio_password
+    ports:
+      - "15435:5432"
+    volumes:
+      - portfolio_pgdata:/var/lib/postgresql/data
+    networks:
+      - portfolio-network
+
+  portfolio-pgadmin:
+    image: dpage/pgadmin4:latest
+    container_name: portfolio-pgadmin
+    restart: unless-stopped
+    environment:
+      PGADMIN_DEFAULT_EMAIL: admin@portfolio.com
+      PGADMIN_DEFAULT_PASSWORD: admin
+    ports:
+      - "5051:80"
+    depends_on:
+      - portfolio-postgres
+    networks:
+      - portfolio-network
+
+volumes:
+  portfolio_pgdata:
+
+networks:
+  portfolio-network:
+    driver: bridge

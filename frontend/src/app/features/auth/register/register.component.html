@@ -1,0 +1,124 @@
+<div class="auth-page">
+  <div class="auth-page__glow" aria-hidden="true"></div>
+
+  <div class="container auth-page__container">
+    
+    <!-- Bouton Retour -->
+    <a routerLink="/" class="auth-page__back">
+      <i class="bi bi-arrow-left"></i> Retour au Portfolio
+    </a>
+
+    <div class="auth-card">
+      
+      <!-- En-tête -->
+      <div class="auth-card__header">
+        <div class="auth-card__logo-wrap">
+          <img src="logo-oa.png" alt="OA Logo" class="auth-card__logo" width="40" height="40" />
+        </div>
+        <span class="section-label">COMMUNAUTÉ TECH</span>
+        <h1 class="auth-card__title">Créer un Compte</h1>
+        <p class="auth-card__subtitle">
+          Rejoignez la communauté pour commenter les articles, partager vos retours techniques et échanger.
+        </p>
+      </div>
+
+      <!-- Messages alertes -->
+      <div *ngIf="errorMessage" class="auth-alert auth-alert--error">
+        <i class="bi bi-exclamation-triangle-fill"></i>
+        <span>{{ errorMessage }}</span>
+      </div>
+
+      <div *ngIf="successMessage" class="auth-alert auth-alert--success">
+        <i class="bi bi-check-circle-fill"></i>
+        <span>{{ successMessage }}</span>
+      </div>
+
+      <!-- Formulaire -->
+      <form (ngSubmit)="onRegister()" class="auth-form">
+        
+        <div class="auth-form__group">
+          <label for="username" class="auth-form__label">NOM D'UTILISATEUR (PSEUDO)</label>
+          <div class="auth-form__input-wrap">
+            <i class="bi bi-person-badge-fill auth-form__icon"></i>
+            <input 
+              id="username"
+              type="text" 
+              name="username"
+              [(ngModel)]="username" 
+              placeholder="ex: DevExplorer"
+              class="auth-form__input"
+              required 
+            />
+          </div>
+        </div>
+
+        <div class="auth-form__group">
+          <label for="email" class="auth-form__label">ADRESSE EMAIL</label>
+          <div class="auth-form__input-wrap">
+            <i class="bi bi-envelope-fill auth-form__icon"></i>
+            <input 
+              id="email"
+              type="email" 
+              name="email"
+              [(ngModel)]="email" 
+              placeholder="ex: depexplorer@gmail.com"
+              class="auth-form__input"
+              required 
+            />
+          </div>
+        </div>
+
+        <div class="auth-form__group">
+          <label for="password" class="auth-form__label">MOT DE PASSE (MIN. 6 CARACTÈRES)</label>
+          <div class="auth-form__input-wrap">
+            <i class="bi bi-shield-lock-fill auth-form__icon"></i>
+            <input 
+              id="password"
+              type="password" 
+              name="password"
+              [(ngModel)]="password" 
+              placeholder="••••••••"
+              class="auth-form__input"
+              required 
+            />
+          </div>
+        </div>
+
+        <div class="auth-form__group">
+          <label for="confirmPassword" class="auth-form__label">CONFIRMER LE MOT DE PASSE</label>
+          <div class="auth-form__input-wrap">
+            <i class="bi bi-check2-circle auth-form__icon"></i>
+            <input 
+              id="confirmPassword"
+              type="password" 
+              name="confirmPassword"
+              [(ngModel)]="confirmPassword" 
+              placeholder="••••••••"
+              class="auth-form__input"
+              required 
+            />
+          </div>
+        </div>
+
+        <button 
+          type="submit" 
+          class="btn-accent auth-form__submit"
+          [disabled]="isLoading">
+          <span *ngIf="!isLoading">CRÉER MON COMPTE <span class="arrow-icon">↗</span></span>
+          <span *ngIf="isLoading"><i class="bi bi-arrow-repeat spin"></i> CRÉATION EN COURS...</span>
+        </button>
+
+      </form>
+
+      <!-- Pied de carte -->
+      <div class="auth-card__footer">
+        <span>Vous avez déjà un compte ?</span>
+        <a routerLink="/login" class="auth-card__link">
+          Se connecter <span class="arrow-icon">↗</span>
+        </a>
+      </div>
+
+    </div><!-- /.auth-card -->
+
+  </div>
+</div>

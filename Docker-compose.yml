@@ -1,0 +1,121 @@
+services:
+  # --- BASES DE DONNÉES ---
+  auth-postgres:
+    image: postgres:16-alpine
+    environment:
+      POSTGRES_DB: auth_db
+      POSTGRES_USER: auth_user
+      POSTGRES_PASSWORD: auth_password
+    volumes:
+      - auth_pgdata:/var/lib/postgresql/data
+    networks:
+      - portfolio-network
+
+  portfolio-postgres:
+    image: postgres:16-alpine
+    environment:
+      POSTGRES_DB: portfolio_db
+      POSTGRES_USER: portfolio_user
+      POSTGRES_PASSWORD: portfolio_password
+    volumes:
+      - portfolio_pgdata:/var/lib/postgresql/data
+    networks:
+      - portfolio-network
+  
+  blog-postgres:
+    image: postgres:16-alpine
+    environment:
+      POSTGRES_DB: blog_db
+      POSTGRES_USER: blog_user
+      POSTGRES_PASSWORD: blog_password
+    volumes:
+      - blog_pgdata:/var/lib/postgresql/data
+    networks:
+      - portfolio-network
+
+  # --- MICROSERVICES BACKEND ---
+  auth-service:
+    build: ./auth-service
+    depends_on:
+      - auth-postgres
+    networks:
+      - portfolio-network
+
+  portfolio-service:
+    build: ./portfolio-service
+    depends_on:
+      - portfolio-postgres
+    networks:
+      - portfolio-network
+  
+  blog-service:
+    build: ./blog-service
+    ports:
+      - "8083:80" # Exposé sur 8083 pour les tests directs (optionnel)
+    depends_on:
+      - blog-postgres
+    networks:
+      - portfolio-network
+
+  api-gateway:
+    build: ./api-gateway
+    ports:
+      - "8085:8080" # Seul le Gateway est exposé au monde extérieur (votre machine)
+    depends_on:
+      - auth-service
+      - portfolio-service
+    networks:
+      - portfolio-network
+    
+    # --- AJOUTEZ CES SERVICES ---
+  minio:
+    image: docker.io/pgsty/silo:latest
+    container_name: minio
+    restart: unless-stopped
+    environment:
+      MINIO_ROOT_USER: minioadmin
+      MINIO_ROOT_PASSWORD: minioadmin
+    ports:
+      - "9000:9000" # API S3
+      - "9001:9001" # Console web
+    volumes:
+      - minio_data:/data
+    command: server /data --console-address ":9001"
+    networks:
+      - portfolio-network
+
+  media-service:
+    build: ./media-service
+    container_name: media-service
+    restart: unless-stopped
+    environment:
+      MINIO_ENDPOINT: minio:9000
+      MINIO_ACCESS_KEY: minioadmin
+      MINIO_SECRET_KEY: minioadmin
+      MINIO_BUCKET: portfolio-media
+    ports:
+      - "8084:8084"
+    depends_on:
+      - minio
+    networks:
+      - portfolio-network
+
+  # --- FRONTEND ---
+  frontend:
+    build: ./frontend
+    ports:
+      - "4200:80" # Accès via http://localhost:4200
+    depends_on:
+      - api-gateway
+    networks:
+      - portfolio-network
+
+networks:
+  portfolio-network:
+    driver: bridge
+
+volumes:
+  auth_pgdata:
+  portfolio_pgdata:
+  blog_pgdata:
+  minio_data:

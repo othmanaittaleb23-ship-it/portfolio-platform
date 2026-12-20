@@ -1,42 +1,877 @@
-<section style="min-height: calc(100vh - 80px); display: flex; flex-direction: column; align-items: center; justify-content: center; text-align: center; padding: 40px 20px;">
-  <div>
-    <h1 style="font-size: 3.5rem; line-height: 1.1; margin-bottom: 15px;">
-      {{ profile?.fullName }}
-    </h1>
-    <p style="font-size: 1.5rem; color: var(--primary-neon); font-weight: 500; text-shadow: 0 0 15px var(--primary-neon); margin-bottom: 10px;">
-      {{ profile?.title }}
-    </p>
-    <p style="color: var(--text-secondary); margin-bottom: 30px; font-weight: 300; max-width: 600px; margin-left: auto; margin-right: auto; line-height: 1.6;">
-      {{ profile?.bio }}
-    </p>
-    
-    <div style="display: flex; gap: 20px; justify-content: center; margin-bottom: 60px;">
-      <a routerLink="/projects" class="btn-3d btn-primary">
-        Voir mes Projets
+<!-- ============================================================
+  HOME — Single Page Portfolio
+  Sections : hero | introduction | about | services | projects | blog | contact | footer
+  ============================================================ -->
+
+<!-- ============================================================
+  SECTION 1 — HERO
+  ============================================================ -->
+<section id="home" class="hero" aria-label="Introduction">
+
+  <!-- Grille de fond décorative (CSS only) -->
+  <div class="hero__grid" aria-hidden="true"></div>
+
+  <!-- Gradient radial d'ambiance -->
+  <div class="hero__glow" aria-hidden="true"></div>
+
+  <div class="container hero__inner">
+
+    <!-- ===== COLONNE GAUCHE : texte ===== -->
+    <div class="hero__content">
+
+      <!-- Label "HELLO, I'M" -->
+      <div class="hero__label reveal">
+        <span class="hero__label-dot" aria-hidden="true"></span>
+        HELLO, I'M
+      </div>
+
+      <!-- Nom géant sur 2 lignes -->
+      <h1 class="hero__name reveal reveal-delay-1" aria-label="Othman Aït Taleb">
+        <span class="hero__name-line">OTHMAN</span>
+        <span class="hero__name-line hero__name-line--accent">AIT TALEB</span>
+      </h1>
+
+      <!-- Sous-titre avec curseur clignotant -->
+      <p class="hero__subtitle reveal reveal-delay-2">
+        Full Stack Developer
+        <span class="hero__cursor" aria-hidden="true">_</span>
+      </p>
+
+      <!-- Description courte -->
+      <p class="hero__bio reveal reveal-delay-3">
+        Computer engineer specializing in the design<br>
+       of robust applications using Angular &amp; Spring Boot. 
+      </p>
+
+      <!-- Boutons CTA -->
+      <div class="hero__actions reveal reveal-delay-4">
+        <button class="btn-accent" (click)="scrollTo('projects')" aria-label="Voir mes projets">
+          VIEW WORK <span class="arrow-icon">↗</span>
+        </button>
+        <button class="btn-outline" (click)="scrollTo('contact')" aria-label="Me contacter">
+          LET'S TALK
+        </button>
+      </div>
+
+      <!-- Liens sociaux discrets -->
+      <div class="hero__social reveal reveal-delay-5" aria-label="Réseaux sociaux">
+        <a href="https://github.com/othmanaittaleb23-ship-it"
+           target="_blank"
+           rel="noopener noreferrer"
+           class="hero__social-link"
+           aria-label="GitHub">
+          <i class="bi bi-github"></i>
+          <span>GitHub</span>
+        </a>
+        <span class="hero__social-sep" aria-hidden="true">/</span>
+        <a href="https://linkedin.com/in/othman-ait-taleb-074199368"
+           target="_blank"
+           rel="noopener noreferrer"
+           class="hero__social-link"
+           aria-label="LinkedIn">
+          <i class="bi bi-linkedin"></i>
+          <span>LinkedIn</span>
+        </a>
+      </div>
+
+    </div><!-- /.hero__content -->
+
+
+    <!-- ===== COLONNE DROITE : bloc de code ===== -->
+    <div class="hero__code-wrap reveal reveal-delay-2" aria-hidden="true">
+
+      <div class="code-block">
+        <!-- Barre de titre façon éditeur -->
+        <div class="code-block__header">
+          <span></span><span></span><span></span>
+          <span class="code-block__filename">developer.ts</span>
+        </div>
+
+        <!-- Corps du code -->
+        <div class="code-block__body">
+
+          <div class="code-line">
+            <span class="line-num">01</span>
+            <span>
+              <span class="token-keyword">const</span>
+              <span class="token-var"> developer</span>
+              <span class="token-operator"> = </span>
+              <span class="token-bracket">&#123;</span>
+            </span>
+          </div>
+
+          <div class="code-line">
+            <span class="line-num">02</span>
+            <span>
+              &nbsp;&nbsp;<span class="token-prop">name</span>
+              <span class="token-operator">: </span>
+              <span class="token-string">"Othman"</span>
+              <span class="token-operator">,</span>
+            </span>
+          </div>
+
+          <div class="code-line">
+            <span class="line-num">03</span>
+            <span>
+              &nbsp;&nbsp;<span class="token-prop">role</span>
+              <span class="token-operator">: </span>
+              <span class="token-string">"Full Stack Dev"</span>
+              <span class="token-operator">,</span>
+            </span>
+          </div>
+
+          <div class="code-line">
+            <span class="line-num">04</span>
+            <span>
+              &nbsp;&nbsp;<span class="token-prop">stack</span>
+              <span class="token-operator">: </span>
+              <span class="token-bracket">&#91;</span>
+              <span class="token-string">"Angular"</span>
+              <span class="token-operator">, </span>
+              <span class="token-string">"Spring Boot"</span>
+              <span class="token-bracket">&#93;</span>
+              <span class="token-operator">,</span>
+            </span>
+          </div>
+
+          <div class="code-line">
+            <span class="line-num">05</span>
+            <span>
+              &nbsp;&nbsp;<span class="token-prop">passion</span>
+              <span class="token-operator">: </span>
+              <span class="token-string">"Creating"</span>
+              <span class="token-operator">,</span>
+            </span>
+          </div>
+
+          <div class="code-line">
+            <span class="line-num">06</span>
+            <span>
+              &nbsp;&nbsp;<span class="token-prop">available</span>
+              <span class="token-operator">: </span>
+              <span class="token-keyword">true</span>
+              <span class="token-operator">,</span>
+            </span>
+          </div>
+
+          <div class="code-line">
+            <span class="line-num">07</span>
+            <span><span class="token-bracket">&#125;</span><span class="token-operator">;</span></span>
+          </div>
+
+          <!-- Ligne vide -->
+          <div class="code-line">
+            <span class="line-num">08</span>
+            <span></span>
+          </div>
+
+          <div class="code-line">
+            <span class="line-num">09</span>
+            <span>
+              <span class="token-keyword">export default</span>
+              <span class="token-var"> developer</span>
+              <span class="token-operator">;</span>
+            </span>
+          </div>
+
+        </div><!-- /.code-block__body -->
+      </div><!-- /.code-block -->
+
+      <!-- Badge "OPEN TO WORK" flottant -->
+      <div class="hero__badge">
+        <span class="hero__badge-dot" aria-hidden="true"></span>
+        OPEN TO WORK
+      </div>
+
+    </div><!-- /.hero__code-wrap -->
+
+  </div><!-- /.hero__inner -->
+
+  <!-- Indicateur de scroll -->
+  <div class="hero__scroll-hint reveal" aria-label="Défiler vers le bas">
+    <span class="hero__scroll-text">SCROLL</span>
+    <span class="hero__scroll-line" aria-hidden="true"></span>
+  </div>
+
+</section><!-- /#home -->
+
+
+<!-- ============================================================
+  SECTION 2 — INTRODUCTION
+  ============================================================ -->
+<section id="introduction" class="intro section" aria-label="Introduction">
+  <div class="container">
+
+    <!-- Ligne décorative haute -->
+    <div class="divider reveal"></div>
+
+    <div class="intro__inner">
+
+      <!-- Colonne gauche : label + titre -->
+      <div class="intro__left">
+        <span class="section-label reveal">01 — INTRODUCTION</span>
+        <h2 class="title-section intro__title reveal reveal-delay-1">
+          I turn ideas into<br>
+          <em class="intro__title-em">digital experiences.</em>
+        </h2>
+      </div>
+
+      <!-- Colonne droite : texte + liste -->
+      <div class="intro__right">
+        <p class="intro__text reveal reveal-delay-2">
+          Passionate about creating high-performance, elegant web applications,
+          I combine solid backend expertise (Spring Boot, REST APIs) with a
+          knack for frontend development (Angular, design systems) to deliver products
+          that make a difference. Always staying up to date, always learning.
+        </p>
+
+        <!-- Liste des domaines numérotés -->
+        <ul class="intro__list reveal reveal-delay-3" role="list" aria-label="Domaines d'expertise">
+          <li class="intro__list-item">
+            <span class="intro__list-num" aria-hidden="true">01</span>
+            <span class="intro__list-label">WEB DEVELOPMENT</span>
+          </li>
+          <li class="intro__list-item">
+            <span class="intro__list-num" aria-hidden="true">02</span>
+            <span class="intro__list-label">BACKEND ENGINEERING</span>
+          </li>
+          <li class="intro__list-item">
+            <span class="intro__list-num" aria-hidden="true">03</span>
+            <span class="intro__list-label">CREATIVE PROJECTS</span>
+          </li>
+          <li class="intro__list-item">
+            <span class="intro__list-num" aria-hidden="true">04</span>
+            <span class="intro__list-label">CONTINUOUS LEARNING</span>
+          </li>
+        </ul>
+      </div>
+
+    </div><!-- /.intro__inner -->
+
+    <!-- Ligne décorative basse -->
+    <div class="divider reveal"></div>
+
+  </div>
+</section><!-- /#introduction -->
+
+
+<!-- ============================================================
+  SECTION 3 — ABOUT
+  ============================================================ -->
+<section id="about" class="about section" aria-label="À propos">
+  <div class="container">
+
+    <div class="about__inner">
+
+      <!-- Colonne gauche : visuell + infos -->
+      <div class="about__left reveal">
+
+        <!-- Card profil -->
+        <div class="about__profile-card">
+
+          <!-- Photo de profil -->
+          <div class="about__avatar">
+            <img [src]="profile()?.profileImageUrl || 'profile.png'" alt="Othman Aït Taleb" class="about__avatar-img" />
+          </div>
+
+          <div class="about__profile-info">
+            <p class="about__profile-name">Othman Aït Taleb</p>
+            <p class="about__profile-role">Full-Stack Developer</p>
+            <span class="badge">Available for hire</span>
+          </div>
+        </div>
+
+        <!-- Infos rapides avec icônes -->
+        <ul class="about__facts" role="list" aria-label="Informations personnelles">
+          <li class="about__fact">
+            <span class="about__fact-icon" aria-hidden="true">
+              <i class="bi bi-geo-alt-fill"></i>
+            </span>
+            <div>
+              <span class="about__fact-label">LOCATION</span>
+              <span class="about__fact-value">Rabat, Morocco</span>
+            </div>
+          </li>
+          <li class="about__fact">
+            <span class="about__fact-icon" aria-hidden="true">
+              <i class="bi bi-briefcase-fill"></i>
+            </span>
+            <div>
+              <span class="about__fact-label">STATUS</span>
+              <span class="about__fact-value">Seeking employment</span>
+            </div>
+          </li>
+          <li class="about__fact">
+            <span class="about__fact-icon" aria-hidden="true">
+              <i class="bi bi-arrow-up-right-circle-fill"></i>
+            </span>
+            <div>
+              <span class="about__fact-label">OPENNESS</span>
+              <span class="about__fact-value">Open to opportunities</span>
+            </div>
+          </li>
+          <li class="about__fact">
+            <span class="about__fact-icon" aria-hidden="true">
+              <i class="bi bi-envelope-fill"></i>
+            </span>
+            <div>
+              <span class="about__fact-label">EMAIL</span>
+              <a href="mailto:othmanaittaleb23@gmail.com"
+                 class="about__fact-value about__fact-link">
+                othmanaittaleb23&#64;gmail.com
+              </a>
+            </div>
+          </li>
+        </ul>
+
+      </div><!-- /.about__left -->
+
+      <!-- Colonne droite : texte bio + skills tags -->
+      <div class="about__right">
+
+        <span class="section-label reveal">02 — ABOUT ME</span>
+
+        <h2 class="title-section about__title reveal reveal-delay-1">
+          I'm a developer who loves<br>creating
+          <span class="about__title-accent">digital experiences.</span>
+        </h2>
+
+        <div class="about__bio reveal reveal-delay-2">
+          <p>
+            As a recent computer engineering graduate, I gained
+            hands-on experience during my internships at <strong>DXC Technology</strong>
+            and <strong>SNRT</strong>, where I designed high-traffic full-stack
+            platforms, ranging from microservices architecture to AI integration.
+          </p>
+          <p>
+            I am currently looking for a job or an internship in
+            software development so that I can contribute my skills to an
+            ambitious team and continue to grow.
+          </p>
+        </div>
+
+        <!-- Tags de compétences -->
+        <div class="about__tags reveal reveal-delay-3" aria-label="Compétences principales">
+          <span class="tag">Angular</span>
+          <span class="tag">Spring Boot</span>
+          <span class="tag">TypeScript</span>
+          <span class="tag">Java</span>
+          <span class="tag">PostgreSQL</span>
+          <span class="tag">Docker</span>
+          <span class="tag">REST APIs</span>
+          <span class="tag">Python / ML</span>
+          <span class="tag">React</span>
+          <span class="tag">Git</span>
+        </div>
+
+        <!-- CTA télécharger CV -->
+        <div class="about__actions reveal reveal-delay-4">
+          <a href="mailto:othmanaittaleb23@gmail.com"
+             class="btn-accent"
+             aria-label="Me contacter par email">
+            CONTACT ME <span class="arrow-icon">↗</span>
+          </a>
+          <a href="https://linkedin.com/in/othman-ait-taleb-074199368"
+             target="_blank"
+             rel="noopener noreferrer"
+             class="btn-outline"
+             aria-label="Voir mon profil LinkedIn">
+            LINKEDIN <span class="arrow-icon">↗</span>
+          </a>
+        </div>
+
+      </div><!-- /.about__right -->
+
+    </div><!-- /.about__inner -->
+
+  </div>
+</section><!-- /#about -->
+
+
+<!-- ============================================================
+  SECTION 4 — SERVICES
+  ============================================================ -->
+<section id="services" class="services section" aria-label="Services proposés">
+  <div class="container">
+
+    <div class="services__header">
+      <div class="services__header-left">
+        <span class="section-label reveal">03 — SERVICES</span>
+        <h2 class="title-section services__title reveal reveal-delay-1">
+          What I <span class="services__title-accent">Do.</span>
+        </h2>
+        <p class="services__subtitle reveal reveal-delay-2">
+          From backend modeling to the user interface, I develop high-performance, testable, and experience-centered software solutions.
+        </p>
+      </div>
+
+      <div class="services__header-right reveal reveal-delay-2">
+        <button class="btn-accent" (click)="scrollTo('contact')" aria-label="Discuter d'un projet">
+          LET'S TALK <span class="arrow-icon">↗</span>
+        </button>
+      </div>
+    </div><!-- /.services__header -->
+
+    <!-- Grille des 6 services -->
+    <div class="services__grid">
+      <div *ngFor="let s of services; let idx = index"
+           class="service-card reveal"
+           [ngClass]="'reveal-delay-' + ((idx % 3) + 1)">
+
+        <div class="service-card__top">
+          <span class="service-card__num">{{ s.number }}</span>
+          <span class="service-card__icon-wrap">
+            <i class="bi" [ngClass]="s.icon"></i>
+          </span>
+        </div>
+
+        <h3 class="service-card__title">{{ s.title }}</h3>
+        <p class="service-card__desc">{{ s.description }}</p>
+
+        <div class="service-card__footer">
+          <span class="service-card__action" (click)="scrollTo('contact')">
+            START A PROJECT <span class="arrow-icon">↗</span>
+          </span>
+        </div>
+      </div>
+    </div>
+
+  </div>
+</section><!-- /#services -->
+
+
+<!-- ============================================================
+  SECTION 5 — PROJECTS
+  ============================================================ -->
+<section id="projects" class="projects section" aria-label="Projets réalisés">
+  <div class="container">
+
+    <div class="projects__header">
+      <div class="projects__header-left">
+        <span class="section-label reveal">04 — PROJECTS</span>
+        <h2 class="title-section projects__title reveal reveal-delay-1">
+          Selected <span class="projects__title-accent">Work.</span>
+        </h2>
+      </div>
+
+      <div class="projects__header-right reveal reveal-delay-2">
+        <button class="btn-outline" (click)="scrollTo('contact')" aria-label="Me contacter pour un projet">
+          HAVE A PROJECT? <span class="arrow-icon">↗</span>
+        </button>
+      </div>
+    </div><!-- /.projects__header -->
+
+    <!-- Grille des projets -->
+    <div class="projects__grid">
+      <div *ngFor="let p of projects(); let idx = index"
+           class="project-card reveal"
+           [ngClass]="'reveal-delay-' + ((idx % 3) + 1)">
+
+        <!-- Zone Média Vidéo YouTube -->
+        <div class="project-card__media">
+          <!-- Si la vidéo YouTube est présente -->
+          <iframe *ngIf="p.youtubeVideoId"
+                  [src]="getSafeYoutubeUrl(p.youtubeVideoId)"
+                  class="project-card__iframe"
+                  title="{{ p.title }} - Démo Vidéo"
+                  allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture"
+                  allowfullscreen>
+          </iframe>
+
+          <!-- Placeholder tech si pas encore de vidéo -->
+          <div *ngIf="!p.youtubeVideoId" class="project-card__video-placeholder">
+            <div class="project-card__play-btn">
+              <i class="bi bi-youtube"></i>
+            </div>
+            <span class="project-card__video-status">VIDEO DEMO AVAILABLE SOON</span>
+            <span class="project-card__video-sub">YouTube walkthrough</span>
+          </div>
+
+          <!-- Bouton agrandir si vidéo disponible -->
+          <button *ngIf="p.youtubeVideoId"
+                  class="project-card__expand-btn"
+                  (click)="openVideo(p.youtubeVideoId, $event)"
+                  aria-label="Agrandir la vidéo">
+            <i class="bi bi-arrows-fullscreen"></i>
+          </button>
+        </div>
+
+        <div class="project-card__header">
+          <span class="project-card__num">0{{ idx + 1 }}</span>
+          <span class="badge project-card__badge">PROJECT_0{{ idx + 1 }}</span>
+        </div>
+
+        <div class="project-card__category">{{ p.category }}</div>
+        <h3 class="project-card__title">{{ p.title }}</h3>
+        <p class="project-card__desc">{{ p.description }}</p>
+
+        <!-- Technologies -->
+        <div class="project-card__tags">
+          <span *ngFor="let tech of p.technologies" class="tag">{{ tech }}</span>
+        </div>
+
+        <!-- Liens -->
+        <div class="project-card__actions">
+          <button *ngIf="p.youtubeVideoId"
+                  (click)="openVideo(p.youtubeVideoId)"
+                  class="btn-ghost project-card__link project-card__link--accent">
+            <i class="bi bi-play-circle-fill"></i> WATCH DEMO <span class="arrow-icon">↗</span>
+          </button>
+          <a *ngIf="p.githubUrl"
+             [href]="p.githubUrl"
+             target="_blank"
+             rel="noopener noreferrer"
+             class="btn-ghost project-card__link">
+            <i class="bi bi-github"></i> VIEW CODE <span class="arrow-icon">↗</span>
+          </a>
+          <a *ngIf="p.demoUrl"
+             [href]="p.demoUrl"
+             target="_blank"
+             rel="noopener noreferrer"
+             class="btn-ghost project-card__link">
+            <i class="bi bi-box-arrow-up-right"></i> LIVE DEMO <span class="arrow-icon">↗</span>
+          </a>
+        </div>
+
+      </div><!-- /.project-card -->
+    </div><!-- /.projects__grid -->
+
+    <!-- Modal Vidéo YouTube Plein Écran -->
+    <div *ngIf="activeVideoId" class="video-modal" (click)="closeVideo()" role="dialog" aria-modal="true">
+      <div class="video-modal__backdrop"></div>
+      <div class="video-modal__container" (click)="$event.stopPropagation()">
+        <button class="video-modal__close" (click)="closeVideo()" aria-label="Fermer la vidéo">
+          <i class="bi bi-x-lg"></i>
+        </button>
+        <div class="video-modal__iframe-wrap">
+          <iframe [src]="getSafeYoutubeUrl(activeVideoId)"
+                  class="video-modal__iframe"
+                  allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture"
+                  allowfullscreen>
+          </iframe>
+        </div>
+      </div>
+    </div>
+
+    <!-- Bande de statistiques -->
+    <div class="stats-grid reveal reveal-delay-2">
+      <div *ngFor="let stat of stats" class="stat-item">
+        <span class="stat-value">{{ stat.value }}</span>
+        <span class="stat-label">{{ stat.label }}</span>
+      </div>
+    </div>
+
+  </div>
+</section><!-- /#projects -->
+
+
+<!-- ============================================================
+  SECTION 6 — BLOG & ARTICLES
+  ============================================================ -->
+<section id="blog" class="blog section" aria-label="Articles et retours d'expérience">
+  <div class="container">
+
+    <div class="blog__header">
+      <div class="blog__header-left">
+        <span class="section-label reveal">05 — BLOG & INSIGHTS</span>
+        <h2 class="title-section blog__title reveal reveal-delay-1">
+          Engineering <span class="blog__title-accent">Thoughts.</span>
+        </h2>
+        <p class="blog__subtitle reveal reveal-delay-2">
+          Sharing technical insights, microservices architectures, and modern front-end optimization.
+        </p>
+      </div>
+    </div>
+
+    <!-- État de chargement / erreur / vide -->
+    <div *ngIf="isBlogLoading" class="blog-card__no-comments">
+      Chargement des articles...
+    </div>
+
+    <div *ngIf="!isBlogLoading && blogError" class="blog-card__no-comments">
+      {{ blogError }}
+    </div>
+
+    <div *ngIf="!isBlogLoading && !blogError && articles().length === 0" class="blog-card__no-comments">
+      Aucun article publié pour le moment.
+    </div>
+
+    <!-- Grille des articles -->
+    <div *ngIf="!isBlogLoading && articles().length > 0" class="blog__grid">
+      <article *ngFor="let post of articles()"
+               class="blog-card">
+
+        <div class="blog-card__meta">
+          <span class="badge">{{ post.category }}</span>
+          <span class="blog-card__date">
+            {{ post.created_at | date:'dd MMM yyyy' }}
+            <ng-container *ngIf="post.read_time"> &bull; {{ post.read_time }}</ng-container>
+          </span>
+        </div>
+
+        <h3 class="blog-card__title">{{ post.title }}</h3>
+        <p class="blog-card__summary">{{ post.summary }}</p>
+
+        <!-- Actions : Likes & Commentaires -->
+        <div class="blog-card__footer">
+          <button (click)="onLike(post.id)"
+                  class="blog-card__like-btn"
+                  [class.blog-card__like-btn--active]="likedArticles[post.id]"
+                  aria-label="Liker l'article">
+            <i class="bi" [ngClass]="likedArticles[post.id] ? 'bi-heart-fill' : 'bi-heart'"></i>
+            <span>{{ post.likes }} {{ post.likes > 1 ? 'Likes' : 'Like' }}</span>
+          </button>
+
+          <span class="blog-card__comment-count">
+            <i class="bi bi-chat-square-text"></i> {{ (comments[post.id] || []).length }} Comments
+          </span>
+        </div>
+
+        <!-- Espace Commentaires (design tech épuré) -->
+        <div class="blog-card__comments-zone">
+          <!-- Liste des commentaires existants -->
+          <div *ngIf="(comments[post.id] || []).length > 0" class="blog-card__comments-list">
+            <div *ngFor="let c of comments[post.id]" class="blog-comment">
+              <div class="blog-comment__top">
+                <span class="blog-comment__author">{{ c.author }}</span>
+                <span class="blog-comment__date">{{ c.created_at | date:'dd MMM yyyy' }}</span>
+              </div>
+              <p class="blog-comment__content">{{ c.content }}</p>
+            </div>
+          </div>
+
+          <div *ngIf="(comments[post.id] || []).length === 0" class="blog-card__no-comments">
+            Be the first to comment on this article.
+          </div>
+
+          <!-- Formulaire d'ajout de commentaire (avec support membre connecté) -->
+          <div class="blog-card__comment-form">
+            <!-- Si connecté -->
+            <div *ngIf="authApi.isAuthenticated()" class="blog-card__logged-user-bar">
+              <span class="blog-comment__author-badge">
+                <i class="bi bi-person-check-fill"></i> Commenter en tant que <strong>{{ authApi.getUsername() }}</strong>
+              </span>
+            </div>
+
+            <!-- Si invité -->
+            <div *ngIf="!authApi.isAuthenticated()" class="blog-card__guest-prompt">
+              <input type="text"
+                     [(ngModel)]="newAuthor[post.id]"
+                     placeholder="Votre nom (ex: Alex)"
+                     class="blog-card__input blog-card__input--author">
+              <span class="blog-card__guest-hint">
+                <a routerLink="/login" class="text-accent">Connectez-vous</a> ou 
+                <a routerLink="/register" class="text-accent">créez un compte</a> pour rejoindre les membres.
+              </span>
+            </div>
+
+            <div class="blog-card__comment-row">
+              <input type="text"
+                     [(ngModel)]="newCommentContent[post.id]"
+                     (keyup.enter)="onAddComment(post.id)"
+                     placeholder="Écrire un commentaire..."
+                     class="blog-card__input blog-card__input--content">
+
+              <button (click)="onAddComment(post.id)"
+                      class="btn-accent blog-card__submit-btn"
+                      aria-label="Publier le commentaire">
+                <i class="bi bi-send-fill"></i>
+              </button>
+            </div>
+          </div>
+
+        </div><!-- /.blog-card__comments-zone -->
+
+      </article>
+    </div>
+
+  </div>
+</section><!-- /#blog -->
+
+
+<!-- ============================================================
+  SECTION 7 — CONTACT
+  ============================================================ -->
+<section id="contact" class="contact section" aria-label="Me contacter">
+  <div class="container">
+
+    <div class="contact__inner">
+
+      <!-- Colonne gauche : infos & invitation -->
+      <div class="contact__left">
+        <span class="section-label reveal">06 — CONTACT</span>
+        <h2 class="title-section contact__title reveal reveal-delay-1">
+          Let's Work <br>
+          <span class="contact__title-accent">Together.</span>
+        </h2>
+
+        <p class="contact__intro reveal reveal-delay-2">
+          Are you looking for a meticulous full-stack developer who is passionate about modern architectures and ready to fully commit to your team? Let's discuss your needs!
+        </p>
+
+        <!-- Cartes d'informations -->
+        <div class="contact__cards reveal reveal-delay-3">
+          <a href="mailto:othmanaittaleb23@gmail.com" class="contact-info-card">
+            <div class="contact-info-card__icon">
+              <i class="bi bi-envelope-at-fill"></i>
+            </div>
+            <div>
+              <span class="contact-info-card__label">DIRECT EMAIL</span>
+              <span class="contact-info-card__val">othmanaittaleb23&#64;gmail.com</span>
+            </div>
+          </a>
+
+          <div class="contact-info-card">
+            <div class="contact-info-card__icon">
+              <i class="bi bi-geo-alt-fill"></i>
+            </div>
+            <div>
+              <span class="contact-info-card__label">BASED IN</span>
+              <span class="contact-info-card__val">Rabat, Morocco (Remote / On-site)</span>
+            </div>
+          </div>
+
+          <div class="contact-info-card">
+            <div class="contact-info-card__icon">
+              <i class="bi bi-clock-history"></i>
+            </div>
+            <div>
+              <span class="contact-info-card__label">AVAILABILITY</span>
+              <span class="contact-info-card__val">Open for Full-time &amp; Internships</span>
+            </div>
+          </div>
+        </div>
+
+      </div><!-- /.contact__left -->
+
+      <!-- Colonne droite : Formulaire interactif -->
+      <div class="contact__right reveal reveal-delay-2">
+        <form [formGroup]="contactForm" (ngSubmit)="onSubmitContact()" class="contact-form">
+          <h3 class="contact-form__heading">Send a Message</h3>
+
+          <!-- Message de confirmation succès -->
+          <div *ngIf="submitSuccess" class="contact-form__success">
+            <i class="bi bi-check-circle-fill"></i>
+            <div>
+              <strong>Message sent successfully!</strong>
+              <p>Thank you for reaching out; I will get back to you as soon as possible.</p>
+            </div>
+          </div>
+
+          <div class="contact-form__group">
+            <label for="contact-name" class="contact-form__label">YOUR NAME</label>
+            <input id="contact-name"
+                   type="text"
+                   formControlName="name"
+                   placeholder="Ex: Othman Aït Taleb"
+                   class="contact-form__input"
+                   [class.contact-form__input--invalid]="contactForm.get('name')?.invalid && contactForm.get('name')?.touched">
+            <span *ngIf="contactForm.get('name')?.invalid && contactForm.get('name')?.touched" class="contact-form__err">
+              The name must be at least 2 characters long.
+            </span>
+          </div>
+
+          <div class="contact-form__group">
+            <label for="contact-email" class="contact-form__label">YOUR EMAIL</label>
+            <input id="contact-email"
+                   type="email"
+                   formControlName="email"
+                   placeholder="Ex: othman@gmail.com"
+                   class="contact-form__input"
+                   [class.contact-form__input--invalid]="contactForm.get('email')?.invalid && contactForm.get('email')?.touched">
+            <span *ngIf="contactForm.get('email')?.invalid && contactForm.get('email')?.touched" class="contact-form__err">
+              Please provide a valid email address.
+            </span>
+          </div>
+
+          <div class="contact-form__group">
+            <label for="contact-subject" class="contact-form__label">SUBJECT</label>
+            <input id="contact-subject"
+                   type="text"
+                   formControlName="subject"
+                   placeholder="Ex: Job Opportunity - Full Stack Developer"
+                   class="contact-form__input"
+                   [class.contact-form__input--invalid]="contactForm.get('subject')?.invalid && contactForm.get('subject')?.touched">
+            <span *ngIf="contactForm.get('subject')?.invalid && contactForm.get('subject')?.touched" class="contact-form__err">
+              Please specify the subject of your message.
+            </span>
+          </div>
+
+          <div class="contact-form__group">
+            <label for="contact-message" class="contact-form__label">MESSAGE</label>
+            <textarea id="contact-message"
+                      rows="4"
+                      formControlName="message"
+                      placeholder="Describe your project or opportunity..."
+                      class="contact-form__input contact-form__textarea"
+                      [class.contact-form__input--invalid]="contactForm.get('message')?.invalid && contactForm.get('message')?.touched"></textarea>
+            <span *ngIf="contactForm.get('message')?.invalid && contactForm.get('message')?.touched" class="contact-form__err">
+              The message must contain at least 10 characters.
+            </span>
+          </div>
+
+          <button type="submit"
+                  class="btn-accent contact-form__submit"
+                  [disabled]="isSubmitting">
+            <span *ngIf="!isSubmitting">
+              SEND MESSAGE <span class="arrow-icon">↗</span>
+            </span>
+            <span *ngIf="isSubmitting">
+              SENDING MESSAGE...
+            </span>
+          </button>
+        </form>
+      </div><!-- /.contact__right -->
+
+    </div><!-- /.contact__inner -->
+
+  </div>
+</section><!-- /#contact -->
+
+
+<!-- ============================================================
+  FOOTER
+  ============================================================ -->
+<footer class="footer" role="contentinfo">
+  <div class="container footer__inner">
+
+    <div class="footer__brand">
+      <a href="#home" (click)="scrollToTop()" class="footer__logo">
+        <img src="logo-oa.png" alt="OA Logo" class="footer__logo-img" width="32" height="32" />
+        <span class="footer__logo-text">OTHMAN AÏT TALEB</span>
       </a>
-      <a routerLink="/contact" class="btn-3d btn-outline">
-        Me Contacter
+      <p class="footer__copy">
+        &copy; {{ currentYear }} Othman Aït Taleb. Built with Angular &amp; TypeScript.
+      </p>
+    </div>
+
+    <!-- Liens réseaux -->
+    <div class="footer__socials">
+      <a href="https://github.com/othmanaittaleb23-ship-it"
+         target="_blank"
+         rel="noopener noreferrer"
+         class="footer__social-link"
+         aria-label="Profil GitHub">
+        <i class="bi bi-github"></i> GitHub
+      </a>
+      <a href="https://linkedin.com/in/othman-ait-taleb-074199368"
+         target="_blank"
+         rel="noopener noreferrer"
+         class="footer__social-link"
+         aria-label="Profil LinkedIn">
+        <i class="bi bi-linkedin"></i> LinkedIn
+      </a>
+      <a href="mailto:othmanaittaleb23@gmail.com"
+         class="footer__social-link"
+         aria-label="Envoyer un email">
+        <i class="bi bi-envelope-fill"></i> Email
       </a>
     </div>
 
-    <!-- Grille de Statistiques Clés -->
-<div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 20px; max-width: 950px; width: 100%; margin: 0 auto;">
-  <div *ngFor="let stat of stats" class="card-3d-out" style="padding: 28px 20px; background: rgba(17, 22, 37, 0.75); backdrop-filter: blur(16px); border: 1px solid rgba(255, 255, 255, 0.06); text-align: center; border-radius: 16px; transition: transform 0.3s ease;">
-    
-    <!-- Icône / Indicateur Vectoriel -->
-    <div style="display: inline-flex; align-items: center; justify-content: center; width: 50px; height: 50px; margin-bottom: 12px; background: rgba(0, 240, 255, 0.08); border-radius: 12px; border: 1px solid rgba(0, 240, 255, 0.2); color: var(--primary-neon);">
-      <!-- Affichage dynamique ou conditionnel selon l'icône de la stat -->
-      <span style="font-size: 1.4rem;">{{ stat.icon }}</span>
-    </div>
-
-    <h3 style="font-size: 2rem; color: var(--primary-neon); font-weight: 700; margin-bottom: 6px; letter-spacing: -0.02em;">
-      {{ stat.value }}
-    </h3>
-    <p style="color: var(--text-secondary); font-size: 0.85rem; font-weight: 300; line-height: 1.4;">
-      {{ stat.label }}
-    </p>
-  </div>
-</div>
+    <!-- Scroll to Top -->
+    <button (click)="scrollToTop()" class="footer__back-to-top" aria-label="Remonter en haut de page">
+      BACK TO TOP <i class="bi bi-arrow-up"></i>
+    </button>
 
   </div>
-</section>
+</footer>

@@ -34,8 +34,9 @@ public class JwtAuthenticationFilter extends OncePerRequestFilter {
         final String jwt;
         final String userEmail;
 
+
         // Si pas de header Bearer, on passe au filtre suivant
-        if (authHeader == null || !authHeader.startsWith("Bearer ")) {
+        if (request.getServletPath().startsWith("/api/auth/")) {
             filterChain.doFilter(request, response);
             return;
         }

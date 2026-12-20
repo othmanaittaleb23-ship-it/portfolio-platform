@@ -1,66 +1,781 @@
-<section class="admin-section" style="max-width: 1000px; margin: 50px auto; padding: 0 24px;">
-  
-  <!-- ÉCRAN DE CONNEXION -->
-  <div *ngIf="!authService.isAuthenticated()" class="card-3d-out" style="max-width: 450px; margin: 80px auto; padding: 40px; background: rgba(17, 22, 37, 0.85); backdrop-filter: blur(16px); border: 1px solid rgba(255, 255, 255, 0.06); text-align: center;">
-    <h2 style="font-size: 2rem; margin-bottom: 10px;">Espace Admin</h2>
-    <p style="color: var(--text-secondary); font-size: 0.9rem; margin-bottom: 30px; font-weight: 300;">
-      Veuillez entrer le mot de passe administrateur.
-    </p>
+<div class="admin-page">
 
-    <form (ngSubmit)="onLogin()" style="display: flex; flex-direction: column; gap: 20px;">
-      <input 
-        type="password" 
-        [(ngModel)]="passwordInput" 
-        name="password" 
-        placeholder="Mot de passe (ex: admin2026)" 
-        style="width: 100%; padding: 14px 18px; background: var(--bg-app); border: 1px solid rgba(255, 255, 255, 0.05); border-radius: 12px; color: var(--text-primary); font-size: 0.95px; box-shadow: var(--shadow-3d-in); outline: none;"
-        required
-      />
-      <span *ngIf="loginError" style="color: #ff5252; font-size: 0.85rem;">Mot de passe incorrect.</span>
-      
-      <button type="submit" class="btn-3d btn-primary" style="width: 100%; justify-content: center;">
-        Se connecter
-      </button>
-    </form>
+  <!-- Toast Notification -->
+  <div *ngIf="toastMessage" class="admin-toast" [class.admin-toast--error]="toastType === 'error'">
+    <i class="bi" [ngClass]="toastType === 'error' ? 'bi-exclamation-octagon-fill' : 'bi-check-circle-fill'"></i>
+    <span>{{ toastMessage }}</span>
   </div>
 
-  <!-- TABLEAU DE BORD ADMIN (Si connecté) -->
-  <div *ngIf="authService.isAuthenticated()">
-    <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 40px;">
-      <div>
-        <h2 style="font-size: 2.5rem; font-weight: 700;">Tableau de Bord Admin</h2>
-        <p style="color: var(--text-secondary); font-weight: 300;">Gestion centralisée du contenu du portfolio.</p>
-      </div>
-      <button (click)="onLogout()" class="btn-3d btn-outline" style="border-color: #ff5252; color: #ff5252;">
-        Déconnexion
-      </button>
-    </div>
+  <!-- ========================================================
+       1. ÉCRAN DE VERROUILLAGE / LOGIN ADMIN
+       ======================================================== -->
+  <div *ngIf="!authService.isAuthenticated()" class="admin-login-wrap">
+    <div class="admin-login-glow" aria-hidden="true"></div>
 
-    <!-- Statistiques rapides -->
-    <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 20px; margin-bottom: 40px;">
-      <div class="card-3d-out" style="padding: 24px; background: rgba(17, 22, 37, 0.75);">
-        <span style="color: var(--text-secondary); font-size: 0.85rem;">Projets gérés</span>
-        <h3 style="font-size: 2rem; color: var(--primary-neon); margin-top: 5px;">{{ projects.length }}</h3>
+    <div class="admin-login-card">
+      <div class="admin-login-card__icon">
+        <i class="bi bi-shield-lock-fill"></i>
       </div>
-      <div class="card-3d-out" style="padding: 24px; background: rgba(17, 22, 37, 0.75);">
-        <span style="color: var(--text-secondary); font-size: 0.85rem;">Statut du Serveur</span>
-        <h3 style="font-size: 1.5rem; color: #4caf50; margin-top: 5px;">🟢 En Ligne (Docker)</h3>
-      </div>
-    </div>
+      <span class="section-label">CONSOLE DE CONTRÔLE</span>
+      <h1 class="admin-login-card__title">Espace Administrateur</h1>
+      <p class="admin-login-card__sub">
+        Accès restreint à la gestion complète du portfolio, des projets, des articles et des messages.
+      </p>
 
-    <!-- Liste des projets modifiables -->
-    <div class="card-3d-out" style="padding: 30px; background: rgba(17, 22, 37, 0.75);">
-      <h3 style="font-size: 1.25rem; margin-bottom: 20px;">Gestion des Projets</h3>
-      <div style="display: flex; flex-direction: column; gap: 12px;">
-        <div *ngFor="let p of projects" style="display: flex; justify-content: space-between; align-items: center; padding: 15px; background: var(--bg-app); border-radius: 10px; border: 1px solid rgba(255,255,255,0.03);">
-          <div>
-            <strong style="color: var(--text-primary);">{{ p.title }}</strong>
-            <span style="display: block; font-size: 0.8rem; color: var(--text-secondary);">{{ p.category }}</span>
+      <form (ngSubmit)="onLogin()" class="admin-login-form">
+        <div class="admin-login-form__group">
+          <label for="admin-pwd" class="admin-login-form__label">MOT DE PASSE ADMINISTRATEUR</label>
+          <div class="admin-login-form__input-wrap">
+            <i class="bi bi-key-fill"></i>
+            <input 
+              id="admin-pwd"
+              type="password" 
+              name="password"
+              [(ngModel)]="passwordInput" 
+              placeholder="Mot de passe"
+              class="admin-login-form__input"
+              required 
+            />
           </div>
-          <span class="badge-3d">Actif</span>
+        </div>
+
+        <div *ngIf="loginError" class="admin-login-error">
+          <i class="bi bi-x-circle-fill"></i> Mot de passe incorrect.
+        </div>
+
+        <button type="submit" class="btn-accent admin-login-btn">
+          DÉVERROUILLER LA CONSOLE <span class="arrow-icon">↗</span>
+        </button>
+      </form>
+
+      <div class="admin-login-card__footer">
+        <a routerLink="/" class="admin-login-card__back">
+          <i class="bi bi-arrow-left"></i> Retour au Portfolio
+        </a>
+      </div>
+    </div>
+  </div>
+
+
+  <!-- ========================================================
+       2. CONSOLE D'ADMINISTRATION COMPLÈTE (SI AUTHENTIFIÉ)
+       ======================================================== -->
+  <div *ngIf="authService.isAuthenticated()" class="admin-dashboard">
+    
+    <!-- HEADER ADMIN -->
+    <header class="admin-header">
+      <div class="container admin-header__inner">
+        <div class="admin-header__brand">
+          <img src="logo-oa.png" alt="OA" class="admin-header__logo" width="36" height="36" />
+          <div>
+            <div class="admin-header__title">PORTFOLIO ADMIN CONSOLE</div>
+            <div class="admin-header__status">
+              <span class="admin-header__dot"></span>
+              Serveur en ligne &bull; Othman Aït Taleb
+            </div>
+          </div>
+        </div>
+
+        <div class="admin-header__actions">
+          <a routerLink="/" class="btn-outline admin-header__btn" target="_blank">
+            <i class="bi bi-box-arrow-up-right"></i> Voir le Site <span class="arrow-icon">↗</span>
+          </a>
+          <button (click)="onLogout()" class="admin-header__logout-btn">
+            <i class="bi bi-box-arrow-right"></i> Déconnexion
+          </button>
         </div>
       </div>
-    </div>
-  </div>
+    </header>
 
-</section>
+    <!-- BARRE DE NAVIGATION DES ONGLETS -->
+    <nav class="admin-nav">
+      <div class="container admin-nav__inner">
+        <button 
+          (click)="activeTab = 'dashboard'" 
+          class="admin-nav__tab" 
+          [class.admin-nav__tab--active]="activeTab === 'dashboard'">
+          <i class="bi bi-speedometer2"></i> Dashboard
+        </button>
+
+        <button 
+          (click)="activeTab = 'profile'" 
+          class="admin-nav__tab" 
+          [class.admin-nav__tab--active]="activeTab === 'profile'">
+          <i class="bi bi-person-gear"></i> Profil &amp; Hero
+        </button>
+
+        <button 
+          (click)="activeTab = 'projects'" 
+          class="admin-nav__tab" 
+          [class.admin-nav__tab--active]="activeTab === 'projects'">
+          <i class="bi bi-kanban"></i> Projets ({{ projects().length }})
+        </button>
+
+        <button 
+          (click)="activeTab = 'blog'" 
+          class="admin-nav__tab" 
+          [class.admin-nav__tab--active]="activeTab === 'blog'">
+          <i class="bi bi-newspaper"></i> Blog &amp; Commentaires
+        </button>
+
+        <button 
+          (click)="activeTab = 'messages'" 
+          class="admin-nav__tab" 
+          [class.admin-nav__tab--active]="activeTab === 'messages'">
+          <i class="bi bi-envelope-paper"></i> Messages
+          <span *ngIf="unreadMessagesCount > 0" class="admin-nav__badge">{{ unreadMessagesCount }}</span>
+        </button>
+
+        <button 
+          (click)="activeTab = 'users'" 
+          class="admin-nav__tab" 
+          [class.admin-nav__tab--active]="activeTab === 'users'">
+          <i class="bi bi-people"></i> Membres
+        </button>
+      </div>
+    </nav>
+
+
+    <!-- CONTENU PRINCIPAL SELON L'ONGLET -->
+    <main class="container admin-content">
+
+      <!-- ==============================================
+           ONGLET 1 : DASHBOARD (VUE D'ENSEMBLE)
+           ============================================== -->
+      <section *ngIf="activeTab === 'dashboard'" class="admin-tab-pane">
+        
+        <div class="admin-pane-header">
+          <div>
+            <h2 class="admin-pane-title">Vue d'ensemble</h2>
+            <p class="admin-pane-sub">Indicateurs clés de performance et d'activité du portfolio.</p>
+          </div>
+          <button (click)="loadProfileData(); loadUsers()" class="btn-outline btn-outline--sm">
+            <i class="bi bi-arrow-clockwise"></i> Actualiser
+          </button>
+        </div>
+
+        <!-- GRILLE DES CARTES STATISTIQUES -->
+        <div class="admin-stats-grid">
+          
+          <div class="admin-stat-card">
+            <div class="admin-stat-card__top">
+              <span class="admin-stat-card__label">PROJETS ACTIFS</span>
+              <div class="admin-stat-card__icon"><i class="bi bi-folder-check"></i></div>
+            </div>
+            <div class="admin-stat-card__val">{{ projects().length }}</div>
+            <div class="admin-stat-card__meta">Affichés sur le portfolio</div>
+          </div>
+
+          <div class="admin-stat-card">
+            <div class="admin-stat-card__top">
+              <span class="admin-stat-card__label">ARTICLES DE BLOG</span>
+              <div class="admin-stat-card__icon"><i class="bi bi-journal-code"></i></div>
+            </div>
+            <div class="admin-stat-card__val">{{ posts().length }}</div>
+            <div class="admin-stat-card__meta">{{ totalComments }} commentaires totaux</div>
+          </div>
+
+          <div class="admin-stat-card">
+            <div class="admin-stat-card__top">
+              <span class="admin-stat-card__label">TOTAL LIKES</span>
+              <div class="admin-stat-card__icon admin-stat-card__icon--heart"><i class="bi bi-heart-fill"></i></div>
+            </div>
+            <div class="admin-stat-card__val">{{ totalLikes }}</div>
+            <div class="admin-stat-card__meta">Interactions des lecteurs</div>
+          </div>
+
+          <div class="admin-stat-card">
+            <div class="admin-stat-card__top">
+              <span class="admin-stat-card__label">MESSAGES DE CONTACT</span>
+              <div class="admin-stat-card__icon"><i class="bi bi-inbox-fill"></i></div>
+            </div>
+            <div class="admin-stat-card__val">{{ messages().length }}</div>
+            <div class="admin-stat-card__meta text-accent">
+              <strong>{{ unreadMessagesCount }}</strong> non lus
+            </div>
+          </div>
+
+          <div class="admin-stat-card">
+            <div class="admin-stat-card__top">
+              <span class="admin-stat-card__label">MEMBRES INSCRITS</span>
+              <div class="admin-stat-card__icon"><i class="bi bi-person-check-fill"></i></div>
+            </div>
+            <div class="admin-stat-card__val">{{ users.length }}</div>
+            <div class="admin-stat-card__meta">Comptes visiteurs actifs</div>
+          </div>
+
+          <div class="admin-stat-card">
+            <div class="admin-stat-card__top">
+              <span class="admin-stat-card__label">DÉPLOIEMENT</span>
+              <div class="admin-stat-card__icon admin-stat-card__icon--success"><i class="bi bi-hdd-rack-fill"></i></div>
+            </div>
+            <div class="admin-stat-card__val admin-stat-card__val--sm text-success">Docker Ready</div>
+            <div class="admin-stat-card__meta">Nginx &bull; Angular 21</div>
+          </div>
+
+        </div><!-- /.admin-stats-grid -->
+
+        <!-- ACTIONS RAPIDES ET DERNIERS MESSAGES -->
+        <div class="admin-grid-2">
+          
+          <!-- Boîte derniers messages reçus -->
+          <div class="admin-card">
+            <div class="admin-card__header">
+              <h3 class="admin-card__title">
+                <i class="bi bi-envelope"></i> Derniers Messages Reçus
+              </h3>
+              <button (click)="activeTab = 'messages'" class="btn-ghost admin-card__link">
+                Voir tout <span class="arrow-icon">↗</span>
+              </button>
+            </div>
+
+            <div *ngIf="messages().length === 0" class="admin-empty">
+              Aucun message de contact reçu pour l'instant.
+            </div>
+
+            <div class="admin-messages-list">
+              <div *ngFor="let m of messages().slice(0, 3)" class="admin-msg-item" [class.admin-msg-item--unread]="!m.read">
+                <div class="admin-msg-item__top">
+                  <strong>{{ m.name }}</strong>
+                  <span class="admin-msg-item__date">{{ m.date }}</span>
+                </div>
+                <div class="admin-msg-item__subject">{{ m.subject }}</div>
+                <p class="admin-msg-item__snippet">{{ m.message }}</p>
+                <div class="admin-msg-item__actions">
+                  <a [href]="'mailto:' + m.email" class="admin-mini-btn">
+                    <i class="bi bi-reply"></i> Répondre
+                  </a>
+                  <button *ngIf="!m.read" (click)="markMessageRead(m.id)" class="admin-mini-btn">
+                    <i class="bi bi-check2"></i> Marquer lu
+                  </button>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <!-- Raccourcis de gestion -->
+          <div class="admin-card">
+            <div class="admin-card__header">
+              <h3 class="admin-card__title">
+                <i class="bi bi-lightning-charge"></i> Actions Rapides
+              </h3>
+            </div>
+
+            <div class="admin-quick-actions">
+              <button (click)="activeTab = 'projects'; openNewProjectModal()" class="admin-quick-btn">
+                <i class="bi bi-plus-circle-fill"></i>
+                <div>
+                  <strong>Ajouter un nouveau Projet</strong>
+                  <span>Titre, description, technologies et vidéo YouTube</span>
+                </div>
+              </button>
+
+              <button (click)="activeTab = 'blog'; openNewPostModal()" class="admin-quick-btn">
+                <i class="bi bi-pencil-square"></i>
+                <div>
+                  <strong>Publier un Article de Blog</strong>
+                  <span>Partager un retour d'expérience ou tutoriel technique</span>
+                </div>
+              </button>
+
+              <button (click)="activeTab = 'profile'" class="admin-quick-btn">
+                <i class="bi bi-person-lines-fill"></i>
+                <div>
+                  <strong>Modifier la Bio &amp; Coordonnées</strong>
+                  <span>Mettre à jour les spécialités, statut et liens GitHub</span>
+                </div>
+              </button>
+
+              <button (click)="activeTab = 'users'" class="admin-quick-btn">
+                <i class="bi bi-shield-check"></i>
+                <div>
+                  <strong>Gérer les Utilisateurs / Visiteurs</strong>
+                  <span>Consulter la liste des inscrits et modérer les comptes</span>
+                </div>
+              </button>
+            </div>
+          </div>
+
+        </div>
+
+      </section>
+
+
+      <!-- ==============================================
+           ONGLET 2 : PROFIL & HERO DU PORTFOLIO
+           ============================================== -->
+      <section *ngIf="activeTab === 'profile'" class="admin-tab-pane">
+        
+        <div class="admin-pane-header">
+          <div>
+            <h2 class="admin-pane-title">Profil &amp; Informations Principales</h2>
+            <p class="admin-pane-sub">Modifiez les textes affichés sur la section Hero, About et le Footer.</p>
+          </div>
+        </div>
+
+        <div class="admin-card">
+          <form (ngSubmit)="saveProfile()" class="admin-form">
+            
+            <div class="admin-form__row">
+              <div class="admin-form__group">
+                <label class="admin-form__label">NOM COMPLET</label>
+                <input type="text" [(ngModel)]="profileForm.fullName" name="fullName" class="admin-form__input" required>
+              </div>
+
+              <div class="admin-form__group">
+                <label class="admin-form__label">TITRE DU POSTE</label>
+                <input type="text" [(ngModel)]="profileForm.title" name="title" class="admin-form__input" required>
+              </div>
+            </div>
+
+            <div class="admin-form__group">
+              <label class="admin-form__label">BIOGRAPHIE / ACCROCHE HERO</label>
+              <textarea [(ngModel)]="profileForm.bio" name="bio" rows="3" class="admin-form__input admin-form__textarea" required></textarea>
+            </div>
+
+            <div class="form-group">
+              <label>Photo de profil</label>
+              <input type="file" (change)="onFileSelected($event)" accept="image/*" class="input-3d">
+              <img *ngIf="uploadedImageUrl" [src]="uploadedImageUrl" alt="Preview" style="max-width: 200px; margin-top: 10px;">
+            </div>
+
+            <div class="admin-form__group">
+              <label class="admin-form__label">COMPÉTENCES CLÉS (SÉPARÉES PAR DES VIRGULES)</label>
+              <input type="text" [(ngModel)]="specialtiesInput" name="specialties" class="admin-form__input" placeholder="Spring Boot, Angular, Microservices, Docker, PostgreSQL">
+            </div>
+
+            <div class="admin-form__row">
+              <div class="admin-form__group">
+                <label class="admin-form__label">EMAIL DE CONTACT</label>
+                <input type="email" [(ngModel)]="profileForm.email" name="email" class="admin-form__input" required>
+              </div>
+
+              <div class="admin-form__group">
+                <label class="admin-form__label">LOCALISATION</label>
+                <input type="text" [(ngModel)]="profileForm.location" name="location" class="admin-form__input" placeholder="Rabat, Morocco">
+              </div>
+            </div>
+
+            <div class="admin-form__row">
+              <div class="admin-form__group">
+                <label class="admin-form__label">STATUT RECHERCHE</label>
+                <input type="text" [(ngModel)]="profileForm.status" name="status" class="admin-form__input" placeholder="Seeking employment">
+              </div>
+
+              <div class="admin-form__group">
+                <label class="admin-form__label">DISPONIBILITÉ</label>
+                <input type="text" [(ngModel)]="profileForm.openness" name="openness" class="admin-form__input" placeholder="Open to opportunities">
+              </div>
+            </div>
+
+            <div class="admin-form__row">
+              <div class="admin-form__group">
+                <label class="admin-form__label">LIEN GITHUB</label>
+                <input type="url" [(ngModel)]="profileForm.github" name="github" class="admin-form__input">
+              </div>
+
+              <div class="admin-form__group">
+                <label class="admin-form__label">LIEN LINKEDIN</label>
+                <input type="url" [(ngModel)]="profileForm.linkedin" name="linkedin" class="admin-form__input">
+              </div>
+            </div>
+
+            <div class="admin-form__actions">
+              <button type="submit" class="btn-accent">
+                <i class="bi bi-save2-fill"></i> ENREGISTRER LES MODIFICATIONS
+              </button>
+            </div>
+
+          </form>
+        </div>
+
+      </section>
+
+
+      <!-- ==============================================
+           ONGLET 3 : GESTION DES PROJETS (CRUD)
+           ============================================== -->
+      <section *ngIf="activeTab === 'projects'" class="admin-tab-pane">
+        
+        <div class="admin-pane-header">
+          <div>
+            <h2 class="admin-pane-title">Gestion des Projets ({{ projects().length }})</h2>
+            <p class="admin-pane-sub">Ajoutez, modifiez ou retirez les réalisations affichées sur le portfolio.</p>
+          </div>
+          <button *ngIf="!isEditingProject" (click)="openNewProjectModal()" class="btn-accent">
+            <i class="bi bi-plus-lg"></i> NOUVEAU PROJET
+          </button>
+        </div>
+
+        <!-- FORMULAIRE CRÉATION / MODIFICATION PROJET -->
+        <div *ngIf="isEditingProject" class="admin-card admin-card--highlight">
+          <div class="admin-card__header">
+            <h3 class="admin-card__title">
+              {{ editingProjectId ? 'Modifier le Projet' : 'Créer un Nouveau Projet' }}
+            </h3>
+            <button (click)="cancelProjectEdit()" class="admin-mini-btn">
+              <i class="bi bi-x-lg"></i> Annuler
+            </button>
+          </div>
+
+          <form (ngSubmit)="saveProject()" class="admin-form">
+            <div class="admin-form__row">
+              <div class="admin-form__group">
+                <label class="admin-form__label">TITRE DU PROJET</label>
+                <input type="text" [(ngModel)]="projectForm.title" name="pTitle" class="admin-form__input" required>
+              </div>
+
+              <div class="admin-form__group">
+                <label class="admin-form__label">CATÉGORIE / CONTEXTE</label>
+                <input type="text" [(ngModel)]="projectForm.category" name="pCat" class="admin-form__input" placeholder="ex: Stage PFE - DXC Technology" required>
+              </div>
+            </div>
+
+            <div class="admin-form__group">
+              <label class="admin-form__label">DESCRIPTION DÉTAILLÉE</label>
+              <textarea [(ngModel)]="projectForm.description" name="pDesc" rows="3" class="admin-form__input admin-form__textarea" required></textarea>
+            </div>
+
+            <div class="admin-form__group">
+              <label class="admin-form__label">TECHNOLOGIES (SÉPARÉES PAR DES VIRGULES)</label>
+              <input type="text" [(ngModel)]="projectForm.technologies" name="pTechs" class="admin-form__input" placeholder="Spring Boot, Angular, Docker, PostgreSQL">
+            </div>
+
+            <div class="admin-form__row">
+              <div class="admin-form__group">
+                <label class="admin-form__label">ID VIDÉO YOUTUBE (OPTIONNEL)</label>
+                <input type="text" [(ngModel)]="projectForm.youtubeVideoId" name="pYoutube" class="admin-form__input" placeholder="ex: dQw4w9WgXcQ (ID uniquement)">
+                <span class="admin-form__hint">Extrait de l'URL : https://youtu.be/<strong>[ID]</strong></span>
+              </div>
+
+              <div class="admin-form__group">
+                <label class="admin-form__label">LIEN GITHUB</label>
+                <input type="url" [(ngModel)]="projectForm.githubUrl" name="pGithub" class="admin-form__input" placeholder="https://github.com/...">
+              </div>
+            </div>
+
+            <div class="admin-form__group">
+              <label class="admin-form__label">LIEN LIVE DÉMO (OPTIONNEL)</label>
+              <input type="url" [(ngModel)]="projectForm.demoUrl" name="pDemo" class="admin-form__input" placeholder="https://demo.example.com">
+            </div>
+
+            <div class="admin-form__actions">
+              <button type="submit" class="btn-accent">
+                <i class="bi bi-check-lg"></i> {{ editingProjectId ? 'METTRE À JOUR LE PROJET' : 'AJOUTER LE PROJET' }}
+              </button>
+              <button type="button" (click)="cancelProjectEdit()" class="btn-outline">
+                ANNULER
+              </button>
+            </div>
+          </form>
+        </div>
+
+        <!-- LISTE DES PROJETS EXISTANTS -->
+        <div class="admin-table-wrap">
+          <table class="admin-table">
+            <thead>
+              <tr>
+                <th>PROJET</th>
+                <th>CATÉGORIE</th>
+                <th>TECHNOLOGIES</th>
+                <th>MÉDIA</th>
+                <th>ACTIONS</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr *ngFor="let p of projects()">
+                <td>
+                  <strong class="text-white">{{ p.title }}</strong>
+                  <p class="admin-table__desc">{{ p.description }}</p>
+                </td>
+                <td>
+                  <span class="badge">{{ p.category }}</span>
+                </td>
+                <td>
+                  <div class="admin-table__tags">
+                    <span *ngFor="let t of p.technologies" class="tag">{{ t }}</span>
+                  </div>
+                </td>
+                <td>
+                  <span *ngIf="p.youtubeVideoId" class="badge badge--success">
+                    <i class="bi bi-youtube"></i> Vidéo liée
+                  </span>
+                  <span *ngIf="!p.youtubeVideoId" class="badge badge--muted">
+                    Sans vidéo
+                  </span>
+                </td>
+                <td>
+                  <div class="admin-table__actions">
+                    <button (click)="editProject(p)" class="admin-action-btn" title="Modifier">
+                      <i class="bi bi-pencil-fill"></i>
+                    </button>
+                    <button (click)="deleteProject(p.id)" class="admin-action-btn admin-action-btn--delete" title="Supprimer">
+                      <i class="bi bi-trash3-fill"></i>
+                    </button>
+                  </div>
+                </td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+
+      </section>
+
+
+      <!-- ==============================================
+           ONGLET 4 : GESTION DU BLOG & MODÉRATION (CRUD)
+           ============================================== -->
+      <section *ngIf="activeTab === 'blog'" class="admin-tab-pane">
+        
+        <div class="admin-pane-header">
+          <div>
+            <h2 class="admin-pane-title">Gestion des Articles &amp; Commentaires</h2>
+            <p class="admin-pane-sub">Rédigez de nouveaux articles et modérez les commentaires postés par les visiteurs.</p>
+          </div>
+          <button *ngIf="!isEditingPost" (click)="openNewPostModal()" class="btn-accent">
+            <i class="bi bi-plus-lg"></i> NOUVEL ARTICLE
+          </button>
+        </div>
+
+        <!-- FORMULAIRE CRÉATION / ÉDITION ARTICLE -->
+        <div *ngIf="isEditingPost" class="admin-card admin-card--highlight">
+          <div class="admin-card__header">
+            <h3 class="admin-card__title">
+              {{ editingPostId ? 'Modifier l\'Article' : 'Rédiger un Nouvel Article' }}
+            </h3>
+            <button (click)="cancelPostEdit()" class="admin-mini-btn">
+              <i class="bi bi-x-lg"></i> Annuler
+            </button>
+          </div>
+
+          <form (ngSubmit)="savePost()" class="admin-form">
+            <div class="admin-form__row">
+              <div class="admin-form__group">
+                <label class="admin-form__label">TITRE DE L'ARTICLE</label>
+                <input type="text" [(ngModel)]="postForm.title" name="postTitle" class="admin-form__input" required>
+              </div>
+
+              <div class="admin-form__group">
+                <label class="admin-form__label">CATÉGORIE</label>
+                <input type="text" [(ngModel)]="postForm.category" name="postCat" class="admin-form__input" placeholder="ex: Architecture & DevOps" required>
+              </div>
+            </div>
+
+            <div class="admin-form__group">
+              <label class="admin-form__label">TEMPS DE LECTURE ESTIMÉ</label>
+              <input type="text" [(ngModel)]="postForm.readTime" name="postRead" class="admin-form__input" placeholder="ex: 5 min">
+            </div>
+
+            <div class="admin-form__group">
+              <label class="admin-form__label">RÉSUMÉ COURT (AFFICHÉ DANS LA CARTE)</label>
+              <textarea [(ngModel)]="postForm.summary" name="postSummary" rows="2" class="admin-form__input admin-form__textarea" required></textarea>
+            </div>
+
+            <div class="admin-form__group">
+              <label class="admin-form__label">CONTENU DE L'ARTICLE</label>
+              <textarea [(ngModel)]="postForm.content" name="postContent" rows="6" class="admin-form__input admin-form__textarea" required></textarea>
+            </div>
+
+            <div class="admin-form__actions">
+              <button type="submit" class="btn-accent">
+                <i class="bi bi-send-check-fill"></i> {{ editingPostId ? 'METTRE À JOUR L\'ARTICLE' : 'PUBLIER L\'ARTICLE' }}
+              </button>
+              <button type="button" (click)="cancelPostEdit()" class="btn-outline">
+                ANNULER
+              </button>
+            </div>
+          </form>
+        </div>
+
+        <!-- LISTE DES ARTICLES ET MODÉRATION DES COMMENTAIRES -->
+        <div class="admin-blog-list">
+          <div *ngFor="let post of posts()" class="admin-card">
+            
+            <div class="admin-blog-item__top">
+              <div>
+                <span class="badge">{{ post.category }}</span>
+                <span class="admin-blog-item__date">{{ post.date }} &bull; {{ post.readTime }}</span>
+              </div>
+              <div class="admin-table__actions">
+                <button (click)="editPost(post)" class="admin-action-btn" title="Modifier">
+                  <i class="bi bi-pencil-fill"></i>
+                </button>
+                <button (click)="deletePost(post.id)" class="admin-action-btn admin-action-btn--delete" title="Supprimer">
+                  <i class="bi bi-trash3-fill"></i>
+                </button>
+              </div>
+            </div>
+
+            <h3 class="admin-blog-item__title">{{ post.title }}</h3>
+            <p class="admin-blog-item__summary">{{ post.summary }}</p>
+
+            <div class="admin-blog-item__metrics">
+              <span><i class="bi bi-heart-fill text-danger"></i> {{ post.likes }} Likes</span>
+              <span><i class="bi bi-chat-text-fill text-accent"></i> {{ post.comments.length }} Commentaires</span>
+            </div>
+
+            <!-- SECTION MODÉRATION DES COMMENTAIRES -->
+            <div class="admin-comments-box">
+              <h4 class="admin-comments-box__title">
+                Commentaires des lecteurs ({{ post.comments.length }}) :
+              </h4>
+
+              <div *ngIf="post.comments.length === 0" class="admin-empty-sub">
+                Aucun commentaire sur cet article pour l'instant.
+              </div>
+
+              <div class="admin-comments-sublist">
+                <div *ngFor="let c of post.comments" class="admin-comment-row">
+                  <div class="admin-comment-row__avatar">{{ c.authorAvatar || 'V' }}</div>
+                  <div class="admin-comment-row__body">
+                    <div class="admin-comment-row__header">
+                      <strong>{{ c.author }}</strong>
+                      <span>{{ c.date }}</span>
+                    </div>
+                    <p class="admin-comment-row__text">{{ c.content }}</p>
+                  </div>
+                  <button (click)="deleteComment(post.id, c.id)" class="admin-action-btn admin-action-btn--delete" title="Supprimer ce commentaire">
+                    <i class="bi bi-trash-fill"></i>
+                  </button>
+                </div>
+              </div>
+            </div>
+
+          </div>
+        </div>
+
+      </section>
+
+
+      <!-- ==============================================
+           ONGLET 5 : BOÎTE DE RÉCEPTION (MESSAGES)
+           ============================================== -->
+      <section *ngIf="activeTab === 'messages'" class="admin-tab-pane">
+        
+        <div class="admin-pane-header">
+          <div>
+            <h2 class="admin-pane-title">Messages de Contact ({{ messages().length }})</h2>
+            <p class="admin-pane-sub">Consultez et répondez directement aux opportunités envoyées depuis le site.</p>
+          </div>
+        </div>
+
+        <div *ngIf="messages().length === 0" class="admin-card admin-empty">
+          <i class="bi bi-inbox" style="font-size: 2.5rem; display: block; margin-bottom: 12px; color: var(--color-accent);"></i>
+          Aucun message reçu pour le moment.
+        </div>
+
+        <div class="admin-messages-inbox">
+          <div *ngFor="let m of messages()" class="admin-card admin-inbox-item" [class.admin-inbox-item--unread]="!m.read">
+            
+            <div class="admin-inbox-item__header">
+              <div class="admin-inbox-item__sender">
+                <span class="admin-inbox-item__avatar">{{ m.name.substring(0, 2).toUpperCase() }}</span>
+                <div>
+                  <h4 class="admin-inbox-item__name">{{ m.name }}</h4>
+                  <a [href]="'mailto:' + m.email" class="admin-inbox-item__email">{{ m.email }}</a>
+                </div>
+              </div>
+
+              <div class="admin-inbox-item__meta">
+                <span *ngIf="!m.read" class="badge badge--accent">NOUVEAU</span>
+                <span class="admin-inbox-item__date">{{ m.date }}</span>
+              </div>
+            </div>
+
+            <div class="admin-inbox-item__subject">
+              <strong>Objet :</strong> {{ m.subject }}
+            </div>
+
+            <div class="admin-inbox-item__content">
+              {{ m.message }}
+            </div>
+
+            <div class="admin-inbox-item__footer">
+              <a [href]="'mailto:' + m.email + '?subject=Re: ' + m.subject" class="btn-accent admin-mini-btn">
+                <i class="bi bi-reply-fill"></i> RÉPONDRE PAR EMAIL <span class="arrow-icon">↗</span>
+              </a>
+
+              <div class="admin-inbox-item__subactions">
+                <button *ngIf="!m.read" (click)="markMessageRead(m.id)" class="btn-outline admin-mini-btn">
+                  <i class="bi bi-check2"></i> Marquer comme lu
+                </button>
+                <button (click)="deleteMessage(m.id)" class="admin-action-btn admin-action-btn--delete" title="Supprimer le message">
+                  <i class="bi bi-trash3-fill"></i>
+                </button>
+              </div>
+            </div>
+
+          </div>
+        </div>
+
+      </section>
+
+
+      <!-- ==============================================
+           ONGLET 6 : MEMBRES & UTILISATEURS INSCRITS
+           ============================================== -->
+      <section *ngIf="activeTab === 'users'" class="admin-tab-pane">
+        
+        <div class="admin-pane-header">
+          <div>
+            <h2 class="admin-pane-title">Membres &amp; Visiteurs Inscrits ({{ users.length }})</h2>
+            <p class="admin-pane-sub">Utilisateurs ayant créé un compte pour interagir sur le blog et le portfolio.</p>
+          </div>
+          <button (click)="loadUsers()" class="btn-outline btn-outline--sm">
+            <i class="bi bi-arrow-clockwise"></i> Rafraîchir
+          </button>
+        </div>
+
+        <div class="admin-table-wrap">
+          <table class="admin-table">
+            <thead>
+              <tr>
+                <th>UTILISATEUR</th>
+                <th>EMAIL</th>
+                <th>RÔLE</th>
+                <th>DATE D'INSCRIPTION</th>
+                <th>ACTIONS</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr *ngFor="let u of users">
+                <td>
+                  <div class="admin-user-cell">
+                    <span class="admin-user-avatar">{{ u.avatar || u.username.substring(0, 2).toUpperCase() }}</span>
+                    <div>
+                      <strong>{{ u.username }}</strong>
+                      <span class="admin-user-id">ID: {{ u.id }}</span>
+                    </div>
+                  </div>
+                </td>
+                <td>{{ u.email }}</td>
+                <td>
+                  <span class="badge" [class.badge--success]="u.role === 'admin'">
+                    {{ u.role === 'admin' ? 'Administrateur' : 'Visiteur / Membre' }}
+                  </span>
+                </td>
+                <td>{{ u.createdAt }}</td>
+                <td>
+                  <button 
+                    *ngIf="u.role !== 'admin'" 
+                    (click)="deleteUser(u.id)" 
+                    class="admin-action-btn admin-action-btn--delete" 
+                    title="Supprimer ce membre">
+                    <i class="bi bi-trash3-fill"></i>
+                  </button>
+                  <span *ngIf="u.role === 'admin'" class="admin-locked-label">
+                    <i class="bi bi-lock-fill"></i> Protégé
+                  </span>
+                </td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+
+      </section>
+
+    </main>
+
+  </div><!-- /.admin-dashboard -->
+
+</div>

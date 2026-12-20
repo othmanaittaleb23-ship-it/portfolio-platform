@@ -1,0 +1,36 @@
+services:
+    blog-postgres:
+        image: postgres:16-alpine
+        container_name: blog-postgres
+        restart: unless-stopped
+        environment:
+            POSTGRES_DB: blog_db
+            POSTGRES_USER: blog_user
+            POSTGRES_PASSWORD: blog_password
+        ports:
+            - "15436:5432"
+        volumes:
+            - blog_pgdata:/var/lib/postgresql/data
+        networks:
+            - blog-network
+
+    blog-pgadmin:
+        image: dpage/pgadmin4:latest
+        container_name: blog-pgadmin
+        restart: unless-stopped
+        environment:
+            PGADMIN_DEFAULT_EMAIL: admin@portfolio.com
+            PGADMIN_DEFAULT_PASSWORD: admin
+        ports:
+            - "5052:80"
+        depends_on:
+            - blog-postgres
+        networks:
+            - blog-network
+
+volumes:
+    blog_pgdata:
+
+networks:
+    blog-network:
+        driver: bridge

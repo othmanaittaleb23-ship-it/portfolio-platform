@@ -2,12 +2,24 @@
 node_modules/
 dist/
 .angular/
+*.tsbuildinfo
 
 # Java / Maven
 target/
 *.class
 *.jar
 !.mvn/wrapper/maven-wrapper.jar
+
+# Python
+__pycache__/
+*.pyc
+.venv/
+venv/
+
+# PHP / Laravel
+vendor/
+storage/*.key
+.env
 
 # IDE
 .idea/
@@ -21,9 +33,12 @@ target/
 .DS_Store
 Thumbs.db
 
-# Env
+# Docker
+*.pid
+
+# Secrets
 .env
 .env.local
 
-# Docker
-*.pid
+# Test files
+test.jpg

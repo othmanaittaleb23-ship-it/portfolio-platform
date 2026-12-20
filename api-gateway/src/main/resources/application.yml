@@ -1,0 +1,54 @@
+logging:
+  level:
+    org.springframework.cloud.gateway: DEBUG
+
+server:
+  port: 8080
+
+spring:
+  cloud:
+    gateway:
+      server:
+        webflux:
+          routes:
+            - id: auth-service
+              uri: http://auth-service:8081
+              predicates:
+                - Path=/api/auth/**
+              filters:
+                - StripPrefix=0
+            - id: portfolio-service
+              uri: http://portfolio-service:8082
+              predicates:
+                - Path=/api/portfolio/**
+              filters:
+                - RewritePath=/api/portfolio/(?<segment>.*), /api/$\{segment}
+            - id: blog-service
+              uri: http://blog-service:80
+              predicates:
+                - Path=/api/blog/**
+              filters:
+                - RewritePath=/api/blog/(?<segment>.*), /api/$\{segment}
+            - id: media-service
+              uri: http://media-service:8084
+              predicates:
+                 - Path=/api/media/**
+              filters:
+                 - StripPrefix=0
+
+          globalcors:
+            cors-configurations:
+              '[/**]':
+                allowedOrigins: "http://localhost:4200"
+                allowedMethods:
+                  - GET
+                  - POST
+                  - PUT
+                  - DELETE
+                  - OPTIONS
+                allowedHeaders: "*"
+                allowCredentials: true
+
+eureka:
+  client:
+    enabled: false

@@ -1,25 +1,220 @@
-<nav class="navbar-wrapper">
-  <div class="navbar-container panel-glass">
-    <!-- Logo -->
-    <a routerLink="/" class="navbar-brand">
-      <span class="text-neon">O</span>thmane <span class="text-neon">A</span>ït <span class="text-neon">T</span>aleb
+<nav class="navbar" [class.navbar--scrolled]="isScrolled" role="navigation" aria-label="Navigation principale">
+  <div class="navbar__inner container">
+
+    <!-- ===== LOGO ===== -->
+    <a href="/" class="navbar__logo" aria-label="Othman Aït Taleb — Accueil">
+      <img src="logo-oa.png" alt="OA Logo" class="navbar__logo-img" width="44" height="44" />
+      <span class="navbar__logo-text">
+        <span class="navbar__logo-name">OA</span>
+        <span class="navbar__logo-sub">FULL-STACK DEV</span>
+      </span>
     </a>
 
-    <!-- Links -->
-    <div class="navbar-links" [class.active]="isMobileMenuOpen">
-      <a routerLink="/" routerLinkActive="active" [routerLinkActiveOptions]="{exact: true}">Dashboard</a>
-      <a routerLink="/profile" routerLinkActive="active">Profil</a>
-      <a routerLink="/skills" routerLinkActive="active">Compétences</a>
-      <a routerLink="/projects" routerLinkActive="active">Projets</a>
-      <a routerLink="/blog" routerLinkActive="active">Blog</a>
-      <a routerLink="/contact" routerLinkActive="active" class="btn-contact-nav">Contact</a>
+    <!-- ===== NAV LINKS (desktop) ===== -->
+    <ul class="navbar__links" role="list">
+      <li>
+        <a href="#home" class="navbar__link" (click)="scrollToSection('home', $event)">
+          Home
+        </a>
+      </li>
+      <li>
+        <a href="#about" class="navbar__link" (click)="scrollToSection('about', $event)">
+          About
+        </a>
+      </li>
+      <li>
+        <a href="#services" class="navbar__link" (click)="scrollToSection('services', $event)">
+          Services
+        </a>
+      </li>
+      <li>
+        <a href="#projects" class="navbar__link" (click)="scrollToSection('projects', $event)">
+          Projects
+        </a>
+      </li>
+      <li>
+        <a href="#blog" class="navbar__link" (click)="scrollToSection('blog', $event)">
+          Blog
+        </a>
+      </li>
+      <li>
+        <a href="#contact" class="navbar__link" (click)="scrollToSection('contact', $event)">
+          Contact
+        </a>
+      </li>
+    </ul>
+
+    <!-- ===== CTA + AUTH + HAMBURGER ===== -->
+    <div class="navbar__actions">
+      
+      <!-- Zone Authentification (Desktop) -->
+      <div class="navbar__auth-desktop">
+        
+        <!-- Si NON connecté -->
+        <div *ngIf="!authApi.isAuthenticated()" class="navbar__guest-box">
+          <a routerLink="/login" class="navbar__auth-link">
+            <i class="bi bi-box-arrow-in-right"></i> Connexion
+          </a>
+          <a routerLink="/register" class="navbar__auth-btn">
+            S'inscrire
+          </a>
+        </div>
+
+        <!-- Si CONNECTÉ -->
+        <div *ngIf="authApi.isAuthenticated()" class="navbar__user-menu-wrap">
+          <button (click)="toggleUserMenu()" class="navbar__user-pill" [class.navbar__user-pill--admin]="authApi.isAdmin()">
+            <span class="navbar__user-avatar">{{ (authApi.getUsername() || 'U')[0].toUpperCase() }}</span>
+            <span class="navbar__user-name">{{ authApi.getUsername() }}</span>
+            <i class="bi bi-chevron-down"></i>
+          </button>
+
+          <!-- Dropdown utilisateur -->
+          <div *ngIf="isUserMenuOpen" class="navbar__user-dropdown" (click)="closeUserMenu()">
+            <div class="navbar__dropdown-header">
+              <strong>{{ authApi.getUsername() }}</strong>
+              <span class="navbar__dropdown-role">
+                {{ authApi.isAdmin() ? '⭐ Administrateur' : 'Membre Communauté' }}
+              </span>
+            </div>
+
+            <div class="navbar__dropdown-links">
+              <a *ngIf="authApi.isAdmin()" routerLink="/admin" class="navbar__dropdown-item navbar__dropdown-item--admin">
+                <i class="bi bi-shield-lock-fill"></i> Console Admin
+              </a>
+              <a href="#blog" (click)="scrollToSection('blog', $event)" class="navbar__dropdown-item">
+                <i class="bi bi-chat-heart"></i> Participer au Blog
+              </a>
+              <button (click)="logout()" class="navbar__dropdown-item navbar__dropdown-item--logout">
+                <i class="bi bi-box-arrow-right"></i> Déconnexion
+              </button>
+            </div>
+          </div>
+        </div>
+
+      </div>
+
+      <!-- Bouton CTA "LET'S TALK ↗" -->
+      <a href="#contact"
+         class="btn-accent navbar__cta"
+         (click)="goToContact($event)"
+         aria-label="Me contacter">
+        LET'S TALK <span class="arrow-icon">↗</span>
+      </a>
+
+      <!-- Bouton hamburger (mobile uniquement) -->
+      <button
+        class="navbar__hamburger"
+        [class.navbar__hamburger--open]="isMobileMenuOpen"
+        (click)="toggleMobileMenu()"
+        aria-label="Ouvrir le menu"
+        [attr.aria-expanded]="isMobileMenuOpen">
+        <span></span>
+        <span></span>
+        <span></span>
+      </button>
     </div>
 
-    <!-- Burger -->
-    <button class="burger-btn" (click)="toggleMobileMenu()">
-      <span class="burger-line"></span>
-      <span class="burger-line"></span>
-      <span class="burger-line"></span>
-    </button>
-  </div>
+  </div><!-- /.navbar__inner -->
 </nav>
+
+<!-- ===== MENU MOBILE (overlay) ===== -->
+<div class="mobile-menu"
+     [class.mobile-menu--open]="isMobileMenuOpen"
+     role="dialog"
+     aria-label="Menu navigation mobile"
+     [attr.aria-hidden]="!isMobileMenuOpen">
+
+  <div class="mobile-menu__overlay" (click)="closeMobileMenu()"></div>
+
+  <div class="mobile-menu__panel">
+
+    <!-- Header du panel -->
+    <div class="mobile-menu__header">
+      <span class="mobile-menu__title">NAVIGATION</span>
+      <button class="mobile-menu__close" (click)="closeMobileMenu()" aria-label="Fermer le menu">
+        <i class="bi bi-x-lg"></i>
+      </button>
+    </div>
+
+    <!-- Espace membre mobile -->
+    <div class="mobile-menu__auth">
+      <div *ngIf="!authApi.isAuthenticated()" class="mobile-menu__auth-box">
+        <a routerLink="/login" (click)="closeMobileMenu()" class="btn-outline mobile-menu__auth-btn">
+          <i class="bi bi-box-arrow-in-right"></i> Connexion
+        </a>
+        <a routerLink="/register" (click)="closeMobileMenu()" class="btn-accent mobile-menu__auth-btn">
+          Créer un compte
+        </a>
+      </div>
+
+      <div *ngIf="authApi.isAuthenticated()" class="mobile-menu__user-card">
+        <div class="mobile-menu__user-top">
+          <span class="navbar__user-avatar">{{ (authApi.getUsername() || 'U')[0].toUpperCase() }}</span>
+          <div>
+            <strong>{{ authApi.getUsername() }}</strong>
+            <span class="mobile-menu__user-badge">
+              {{ authApi.isAdmin() ? 'Administrateur' : 'Membre' }}
+            </span>
+          </div>
+        </div>
+
+        <div class="mobile-menu__user-actions">
+          <a *ngIf="authApi.isAdmin()" routerLink="/admin" (click)="closeMobileMenu()" class="mobile-menu__user-link text-accent">
+            <i class="bi bi-shield-lock-fill"></i> Console Admin
+          </a>
+          <button (click)="logout(); closeMobileMenu()" class="mobile-menu__user-link text-danger">
+            <i class="bi bi-box-arrow-right"></i> Déconnexion
+          </button>
+        </div>
+      </div>
+    </div>
+
+    <!-- Liens -->
+    <ul class="mobile-menu__links" role="list">
+      <li>
+        <a href="#home" class="mobile-menu__link" (click)="scrollToSection('home', $event)">
+          <span class="mobile-menu__num">01</span>
+          <span>Home</span>
+        </a>
+      </li>
+      <li>
+        <a href="#about" class="mobile-menu__link" (click)="scrollToSection('about', $event)">
+          <span class="mobile-menu__num">02</span>
+          <span>About</span>
+        </a>
+      </li>
+      <li>
+        <a href="#services" class="mobile-menu__link" (click)="scrollToSection('services', $event)">
+          <span class="mobile-menu__num">03</span>
+          <span>Services</span>
+        </a>
+      </li>
+      <li>
+        <a href="#projects" class="mobile-menu__link" (click)="scrollToSection('projects', $event)">
+          <span class="mobile-menu__num">04</span>
+          <span>Projects</span>
+        </a>
+      </li>
+      <li>
+        <a href="#blog" class="mobile-menu__link" (click)="scrollToSection('blog', $event)">
+          <span class="mobile-menu__num">05</span>
+          <span>Blog</span>
+        </a>
+      </li>
+      <li>
+        <a href="#contact" class="mobile-menu__link" (click)="scrollToSection('contact', $event)">
+          <span class="mobile-menu__num">06</span>
+          <span>Contact</span>
+        </a>
+      </li>
+    </ul>
+
+    <!-- CTA dans le menu mobile -->
+    <a href="#contact"
+       class="btn-accent mobile-menu__cta"
+       (click)="goToContact($event)">
+      LET'S TALK <span class="arrow-icon">↗</span>
+    </a>
+
+  </div><!-- /.mobile-menu__panel -->
+</div><!-- /.mobile-menu -->

@@ -26,7 +26,7 @@ export class CvDataService {
       role: 'Stagiaire Développeur Full Stack (PFE)',
       company: 'DXC Technology',
       location: 'Rabat, Maroc',
-      description: 'Développement d’une plateforme Full Stack de gestion de réclamations à fort trafic : API RESTful en Spring Boot et frontend Angular, authentification sécurisée, chatbot intelligent et module de reconnaissance faciale. Travail en méthodologie Agile Scrum.',
+      description: 'Development of a high-traffic full-stack claims management platform: RESTful API built with Spring Boot and an Angular front end, secure authentication, an intelligent chatbot, and a facial recognition module. Work conducted using the Agile Scrum methodology.',
       technologies: ['Angular', 'Spring Boot', 'Python', 'Docker', 'PostgreSQL', 'Scrum']
     },
     {
@@ -34,7 +34,7 @@ export class CvDataService {
       role: 'Stagiaire Développeur Full Stack',
       company: 'Société Nationale de Radiodiffusion et de Télévision (SNRT)',
       location: 'Rabat, Maroc',
-      description: 'Conception et développement d’une plateforme de gestion de projets avec React, Spring Boot et MySQL, incluant des API RESTful et des tableaux de bord interactifs pour le suivi des équipes.',
+      description: 'Design and development of a project management platform with React, Spring Boot, and MySQL, including RESTful APIs and interactive dashboards for team monitoring.',
       technologies: ['React', 'Spring Boot', 'MySQL', 'TailwindCSS']
     },
     {
@@ -42,7 +42,7 @@ export class CvDataService {
       role: 'Stagiaire Technicien Réseaux',
       company: 'ULE Group',
       location: 'Rabat, Maroc',
-      description: 'Configuration et maintenance du serveur GoAutoDial, support technique et maintenance des infrastructures réseau.',
+      description: 'GoAutoDial server configuration and maintenance, technical support, and network infrastructure maintenance.',
       technologies: ['GoAutoDial', 'Networking', 'Linux']
     }
   ];
