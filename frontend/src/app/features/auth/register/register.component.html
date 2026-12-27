@@ -34,24 +34,43 @@
       </div>
 
       <!-- Formulaire -->
-      <form (ngSubmit)="onRegister()" class="auth-form">
+      <form (ngSubmit)="onSubmit()" class="auth-form">
         
+        <!-- Prénom -->
         <div class="auth-form__group">
-          <label for="username" class="auth-form__label">NOM D'UTILISATEUR (PSEUDO)</label>
+          <label for="firstName" class="auth-form__label">PRÉNOM</label>
           <div class="auth-form__input-wrap">
-            <i class="bi bi-person-badge-fill auth-form__icon"></i>
+            <i class="bi bi-person-fill auth-form__icon"></i>
             <input 
-              id="username"
+              id="firstName"
               type="text" 
-              name="username"
-              [(ngModel)]="username" 
-              placeholder="ex: DevExplorer"
+              name="firstName"
+              [(ngModel)]="firstName" 
+              placeholder="ex: Othman"
               class="auth-form__input"
               required 
             />
           </div>
         </div>
 
+        <!-- Nom -->
+        <div class="auth-form__group">
+          <label for="lastName" class="auth-form__label">NOM</label>
+          <div class="auth-form__input-wrap">
+            <i class="bi bi-person-badge-fill auth-form__icon"></i>
+            <input 
+              id="lastName"
+              type="text" 
+              name="lastName"
+              [(ngModel)]="lastName" 
+              placeholder="ex: Aït Taleb"
+              class="auth-form__input"
+              required 
+            />
+          </div>
+        </div>
+
+        <!-- Email -->
         <div class="auth-form__group">
           <label for="email" class="auth-form__label">ADRESSE EMAIL</label>
           <div class="auth-form__input-wrap">
@@ -61,15 +80,16 @@
               type="email" 
               name="email"
               [(ngModel)]="email" 
-              placeholder="ex: depexplorer@gmail.com"
+              placeholder="ex: othman@gmail.com"
               class="auth-form__input"
               required 
             />
           </div>
         </div>
 
+        <!-- Mot de passe -->
         <div class="auth-form__group">
-          <label for="password" class="auth-form__label">MOT DE PASSE (MIN. 6 CARACTÈRES)</label>
+          <label for="password" class="auth-form__label">MOT DE PASSE (MIN. 8 CARACTÈRES)</label>
           <div class="auth-form__input-wrap">
             <i class="bi bi-shield-lock-fill auth-form__icon"></i>
             <input 
@@ -80,10 +100,12 @@
               placeholder="••••••••"
               class="auth-form__input"
               required 
+              minlength="8"
             />
           </div>
         </div>
 
+        <!-- Confirmation -->
         <div class="auth-form__group">
           <label for="confirmPassword" class="auth-form__label">CONFIRMER LE MOT DE PASSE</label>
           <div class="auth-form__input-wrap">

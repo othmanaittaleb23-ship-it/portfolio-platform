@@ -4,8 +4,14 @@ services:
     image: postgres:16-alpine
     environment:
       POSTGRES_DB: auth_db
-      POSTGRES_USER: auth_user
-      POSTGRES_PASSWORD: auth_password
+      POSTGRES_USER: ${DB_USERNAME}
+      POSTGRES_PASSWORD: ${DB_PASSWORD}
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U ${DB_USERNAME} -d auth_db"]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+      start_period: 30s
     volumes:
       - auth_pgdata:/var/lib/postgresql/data
     networks:
@@ -15,19 +21,31 @@ services:
     image: postgres:16-alpine
     environment:
       POSTGRES_DB: portfolio_db
-      POSTGRES_USER: portfolio_user
-      POSTGRES_PASSWORD: portfolio_password
+      POSTGRES_USER: ${PORTFOLIO_DB_USERNAME}
+      POSTGRES_PASSWORD: ${PORTFOLIO_DB_PASSWORD}
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U ${PORTFOLIO_DB_USERNAME} -d portfolio_db"]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+      start_period: 30s
     volumes:
       - portfolio_pgdata:/var/lib/postgresql/data
     networks:
       - portfolio-network
-  
+
   blog-postgres:
     image: postgres:16-alpine
     environment:
       POSTGRES_DB: blog_db
-      POSTGRES_USER: blog_user
-      POSTGRES_PASSWORD: blog_password
+      POSTGRES_USER: ${BLOG_DB_USERNAME}
+      POSTGRES_PASSWORD: ${BLOG_DB_PASSWORD}
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U ${BLOG_DB_USERNAME} -d blog_db"]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+      start_period: 30s
     volumes:
       - blog_pgdata:/var/lib/postgresql/data
     networks:
@@ -36,51 +54,72 @@ services:
   # --- MICROSERVICES BACKEND ---
   auth-service:
     build: ./auth-service
+    environment:
+      SPRING_PROFILES_ACTIVE: dev
+      JWT_SECRET: ${JWT_SECRET}
+      DB_USERNAME: ${DB_USERNAME}
+      DB_PASSWORD: ${DB_PASSWORD}
     depends_on:
-      - auth-postgres
+      auth-postgres:
+        condition: service_healthy
     networks:
       - portfolio-network
 
   portfolio-service:
     build: ./portfolio-service
+    environment:
+      JWT_SECRET: ${JWT_SECRET}
+      DATABASE_URL: postgresql://${PORTFOLIO_DB_USERNAME}:${PORTFOLIO_DB_PASSWORD}@portfolio-postgres:5432/portfolio_db
     depends_on:
-      - portfolio-postgres
+      portfolio-postgres:
+        condition: service_healthy
     networks:
       - portfolio-network
-  
+
   blog-service:
     build: ./blog-service
     ports:
-      - "8083:80" # Exposé sur 8083 pour les tests directs (optionnel)
+      - "8083:80"
     depends_on:
-      - blog-postgres
+      blog-postgres:
+        condition: service_healthy
     networks:
       - portfolio-network
 
   api-gateway:
     build: ./api-gateway
+    environment:
+      SPRING_PROFILES_ACTIVE: prod
+      JAVA_OPTS: "-Dreactor.netty.pool.leasingStrategy=lifo"
     ports:
-      - "8085:8080" # Seul le Gateway est exposé au monde extérieur (votre machine)
+      - "8085:8080"
     depends_on:
       - auth-service
       - portfolio-service
+      - blog-service
     networks:
       - portfolio-network
-    
-    # --- AJOUTEZ CES SERVICES ---
+
+  # --- MINIO & MEDIA ---
   minio:
     image: docker.io/pgsty/silo:latest
     container_name: minio
     restart: unless-stopped
     environment:
-      MINIO_ROOT_USER: minioadmin
-      MINIO_ROOT_PASSWORD: minioadmin
+      MINIO_ROOT_USER: ${MINIO_ROOT_USER}
+      MINIO_ROOT_PASSWORD: ${MINIO_ROOT_PASSWORD}
     ports:
-      - "9000:9000" # API S3
-      - "9001:9001" # Console web
+      - "9000:9000"
+      - "9001:9001"
     volumes:
       - minio_data:/data
     command: server /data --console-address ":9001"
+    healthcheck:
+      test: ["CMD", "mc", "ready", "local"]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+      start_period: 30s
     networks:
       - portfolio-network
 
@@ -90,13 +129,14 @@ services:
     restart: unless-stopped
     environment:
       MINIO_ENDPOINT: minio:9000
-      MINIO_ACCESS_KEY: minioadmin
-      MINIO_SECRET_KEY: minioadmin
+      MINIO_ACCESS_KEY: ${MINIO_ROOT_USER}
+      MINIO_SECRET_KEY: ${MINIO_ROOT_PASSWORD}
       MINIO_BUCKET: portfolio-media
     ports:
       - "8084:8084"
     depends_on:
-      - minio
+      minio:
+        condition: service_healthy
     networks:
       - portfolio-network
 
@@ -104,7 +144,7 @@ services:
   frontend:
     build: ./frontend
     ports:
-      - "4200:80" # Accès via http://localhost:4200
+      - "4200:80"
     depends_on:
       - api-gateway
     networks:

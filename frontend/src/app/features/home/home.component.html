@@ -271,7 +271,7 @@
 
           <!-- Photo de profil -->
           <div class="about__avatar">
-            <img [src]="profile()?.profileImageUrl || 'profile.png'" alt="Othman Aït Taleb" class="about__avatar-img" />
+            <img [src]="profile().profileImageUrl || 'profile.png'" alt="Othman Aït Taleb" class="about__avatar-img" />
           </div>
 
           <div class="about__profile-info">
@@ -470,8 +470,8 @@
         <!-- Zone Média Vidéo YouTube -->
         <div class="project-card__media">
           <!-- Si la vidéo YouTube est présente -->
-          <iframe *ngIf="p.youtubeVideoId"
-                  [src]="getSafeYoutubeUrl(p.youtubeVideoId)"
+          <iframe *ngIf="p.youtube_video_id"
+                  [src]="getSafeYoutubeUrl(p.youtube_video_id)"
                   class="project-card__iframe"
                   title="{{ p.title }} - Démo Vidéo"
                   allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture"
@@ -479,7 +479,7 @@
           </iframe>
 
           <!-- Placeholder tech si pas encore de vidéo -->
-          <div *ngIf="!p.youtubeVideoId" class="project-card__video-placeholder">
+          <div *ngIf="!p.youtube_video_id" class="project-card__video-placeholder">
             <div class="project-card__play-btn">
               <i class="bi bi-youtube"></i>
             </div>
@@ -488,9 +488,9 @@
           </div>
 
           <!-- Bouton agrandir si vidéo disponible -->
-          <button *ngIf="p.youtubeVideoId"
+          <button *ngIf="p.youtube_video_id"
                   class="project-card__expand-btn"
-                  (click)="openVideo(p.youtubeVideoId, $event)"
+                  (click)="openVideo(p.youtube_video_id, $event)"
                   aria-label="Agrandir la vidéo">
             <i class="bi bi-arrows-fullscreen"></i>
           </button>
@@ -512,20 +512,20 @@
 
         <!-- Liens -->
         <div class="project-card__actions">
-          <button *ngIf="p.youtubeVideoId"
-                  (click)="openVideo(p.youtubeVideoId)"
+          <button *ngIf="p.youtube_video_id"
+                  (click)="openVideo(p.youtube_video_id)"
                   class="btn-ghost project-card__link project-card__link--accent">
             <i class="bi bi-play-circle-fill"></i> WATCH DEMO <span class="arrow-icon">↗</span>
           </button>
-          <a *ngIf="p.githubUrl"
-             [href]="p.githubUrl"
+          <a *ngIf="p.github_url"
+             [href]="p.github_url"
              target="_blank"
              rel="noopener noreferrer"
              class="btn-ghost project-card__link">
             <i class="bi bi-github"></i> VIEW CODE <span class="arrow-icon">↗</span>
           </a>
-          <a *ngIf="p.demoUrl"
-             [href]="p.demoUrl"
+          <a *ngIf="p.demo_url"
+             [href]="p.demo_url"
              target="_blank"
              rel="noopener noreferrer"
              class="btn-ghost project-card__link">

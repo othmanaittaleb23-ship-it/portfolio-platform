@@ -52,16 +52,14 @@ export class AuthApiService {
   }
 
   // ─── REGISTER ────────────────────────────────────────────────────────────
-  register(userData: { username: string; email: string; password: string }): Observable<AuthResponse> {
-    return this.http.post<AuthResponse>(`${this.apiUrl}/register`, userData).pipe(
+  register(userData: { firstName: string; lastName: string; email: string; password: string }): Observable<{ token: string }> {
+  return this.http.post<{ token: string }>(`${this.apiUrl}/register`, userData)
+    .pipe(
       tap(response => {
-        if (response?.token) {
-          localStorage.setItem(this.TOKEN_KEY, response.token);
-          console.log('[AuthApiService] Compte créé et token sauvegardé.');
-        }
+        localStorage.setItem('jwt_token', response.token);
       })
     );
-  }
+}
 
   // ─── LOGOUT ──────────────────────────────────────────────────────────────
   logout(): void {
@@ -144,33 +142,18 @@ export class AuthApiService {
 
   // ─── IS ADMIN ────────────────────────────────────────────────────────────
   isAdmin(): boolean {
-    const decoded = this.decodeToken();
-    if (!decoded) return false;
-
-    const hasAdminInList = (list?: (string | { authority: string })[]): boolean =>
-      Array.isArray(list) &&
-      list.some(item => {
-        const val = typeof item === 'string' ? item : item?.authority;
-        return val === 'ROLE_ADMIN' || val === 'ADMIN';
-      });
-
-    if (
-      hasAdminInList(decoded.roles) ||
-      hasAdminInList(decoded.authorities) ||
-      decoded.role === 'ROLE_ADMIN' ||
-      decoded.role === 'ADMIN'
-    ) {
-      return true;
-    }
-
-    const storedRole = localStorage.getItem(this.ROLE_KEY);
-    if (storedRole === 'ROLE_ADMIN' || storedRole === 'ADMIN') {
-      return true;
-    }
-
-    // Fallback si le JWT backend contient uniquement sub = admin@portfolio.com
-    return decoded.sub?.toLowerCase() === this.ADMIN_EMAIL;
+  const token = localStorage.getItem('jwt_token');
+  if (!token) return false;
+  
+  try {
+    // Décoder le payload du JWT (2ème segment)
+    const payload = JSON.parse(atob(token.split('.')[1]));
+    return payload.role === 'ROLE_ADMIN';
+  } catch (e) {
+    console.error('Erreur décodage token', e);
+    return false;
   }
+}
 
   // ─── IS AUTHENTICATED ────────────────────────────────────────────────────
   /**

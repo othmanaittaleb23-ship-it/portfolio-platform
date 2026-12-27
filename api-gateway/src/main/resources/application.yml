@@ -1,11 +1,11 @@
-logging:
-  level:
-    org.springframework.cloud.gateway: DEBUG
-
 server:
   port: 8080
 
 spring:
+  profiles:
+    active: dev
+  application:
+    name: api-gateway
   cloud:
     gateway:
       server:
@@ -32,9 +32,9 @@ spring:
             - id: media-service
               uri: http://media-service:8084
               predicates:
-                 - Path=/api/media/**
+                - Path=/api/media/**
               filters:
-                 - StripPrefix=0
+                - StripPrefix=0
 
           globalcors:
             cors-configurations:
@@ -48,6 +48,9 @@ spring:
                   - OPTIONS
                 allowedHeaders: "*"
                 allowCredentials: true
+
+          default-filters:
+            - DedupeResponseHeader=Access-Control-Allow-Origin Access-Control-Allow-Credentials, RETAIN_FIRST
 
 eureka:
   client:

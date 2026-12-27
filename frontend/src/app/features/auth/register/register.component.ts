@@ -15,40 +15,31 @@ export class RegisterComponent {
   private authApi = inject(AuthApiService);
   private router = inject(Router);
 
-  username = '';
-  email = '';
-  password = '';
-  confirmPassword = '';
-  
-  errorMessage = '';
-  successMessage = '';
-  isLoading = false;
+  firstName: string = '';
+  lastName: string = '';
+  email: string = '';
+  password: string = '';
+  confirmPassword: string = '';
+  errorMessage: string | null = null;
+  successMessage: string | null = null;
+  isLoading: boolean = false;
 
-  onRegister(): void {
-    this.errorMessage = '';
-    this.successMessage = '';
+  onSubmit(): void {
+    this.errorMessage = null;
 
-    if (!this.username.trim() || !this.email.trim() || !this.password || !this.confirmPassword) {
-      this.errorMessage = 'Tous les champs sont requis.';
+    // Validation côté client
+    if (!this.firstName.trim() || !this.lastName.trim()) {
+      this.errorMessage = 'Le prénom et le nom sont obligatoires.';
       return;
     }
-
-    if (this.username.trim().length < 3) {
-      this.errorMessage = 'Le nom d\'utilisateur doit comporter au moins 3 caractères.';
+    if (!this.email.trim() || !this.email.includes('@')) {
+      this.errorMessage = 'Veuillez entrer un email valide.';
       return;
     }
-
-    const emailRegex = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
-    if (!emailRegex.test(this.email.trim())) {
-      this.errorMessage = 'Veuillez saisir une adresse email valide.';
+    if (this.password.length < 8) {
+      this.errorMessage = 'Le mot de passe doit contenir au moins 8 caractères.';
       return;
     }
-
-    if (this.password.length < 6) {
-      this.errorMessage = 'Le mot de passe doit contenir au moins 6 caractères.';
-      return;
-    }
-
     if (this.password !== this.confirmPassword) {
       this.errorMessage = 'Les mots de passe ne correspondent pas.';
       return;
@@ -56,28 +47,26 @@ export class RegisterComponent {
 
     this.isLoading = true;
 
+    // Appel à l'API avec les bons champs
     this.authApi.register({
-      username: this.username.trim(),
+      firstName: this.firstName.trim(),
+      lastName: this.lastName.trim(),
       email: this.email.trim(),
       password: this.password
     }).subscribe({
       next: () => {
         this.isLoading = false;
-        this.successMessage = 'Compte créé avec succès ! Redirection vers le portfolio...';
-        setTimeout(() => {
-          if (this.authApi.isAdmin()) {
-            this.router.navigate(['/admin']);
-          } else {
-            this.router.navigate(['/']);
-          }
-        }, 800);
+        this.router.navigate(['/admin']);
       },
       error: (err) => {
         this.isLoading = false;
-        if (err.status === 0) {
-          this.errorMessage = 'Impossible de contacter le serveur. Vérifiez que le backend est démarré.';
+        console.error('[RegisterComponent] Erreur:', err);
+        if (err.status === 400) {
+          this.errorMessage = 'Données invalides. Vérifiez vos informations.';
+        } else if (err.status === 409) {
+          this.errorMessage = 'Un compte avec cet email existe déjà.';
         } else {
-          this.errorMessage = err.error?.message || 'Erreur lors de l\'inscription. Vérifiez vos informations.';
+          this.errorMessage = 'Erreur lors de l\'inscription. Veuillez réessayer.';
         }
       }
     });

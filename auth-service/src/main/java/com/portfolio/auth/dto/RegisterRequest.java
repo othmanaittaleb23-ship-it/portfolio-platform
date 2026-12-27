@@ -29,5 +29,5 @@ public class RegisterRequest {
     @Size(min = 8, message = "Le mot de passe doit contenir au moins 8 caractères")
     private String password;
 
-    private Role role; // optionnel, par défaut ROLE_VISITOR
+
 }

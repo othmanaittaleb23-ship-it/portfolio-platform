@@ -30,20 +30,36 @@ public class JwtAuthenticationFilter extends OncePerRequestFilter {
             @NonNull FilterChain filterChain
     ) throws ServletException, IOException {
 
-        final String authHeader = request.getHeader("Authorization");
-        final String jwt;
-        final String userEmail;
-
-
-        // Si pas de header Bearer, on passe au filtre suivant
+        // 1. Ignorer les routes publiques d'authentification
         if (request.getServletPath().startsWith("/api/auth/")) {
             filterChain.doFilter(request, response);
             return;
         }
 
-        jwt = authHeader.substring(7);
-        userEmail = jwtService.extractUsername(jwt);
+        // 2. Récupérer le header Authorization
+        final String authHeader = request.getHeader("Authorization");
 
+        // 3. Vérifier que le header existe ET commence par "Bearer "
+        if (authHeader == null || !authHeader.startsWith("Bearer ")) {
+            // Pas de token valide → on laisse passer (le contexte reste anonyme)
+            // Spring Security décidera si la route nécessite une authentification
+            filterChain.doFilter(request, response);
+            return;
+        }
+
+        // 4. Extraire le token (après "Bearer ")
+        final String jwt = authHeader.substring(7);
+        final String userEmail;
+
+        try {
+            userEmail = jwtService.extractUsername(jwt);
+        } catch (Exception e) {
+            // Token malformé ou expiré → on laisse passer (anonyme)
+            filterChain.doFilter(request, response);
+            return;
+        }
+
+        // 5. Si l'email est extrait et qu'aucune authentification n'est déjà présente
         if (userEmail != null && SecurityContextHolder.getContext().getAuthentication() == null) {
             UserDetails userDetails = this.userDetailsService.loadUserByUsername(userEmail);
 
@@ -57,6 +73,8 @@ public class JwtAuthenticationFilter extends OncePerRequestFilter {
                 SecurityContextHolder.getContext().setAuthentication(authToken);
             }
         }
+
+        // 6. Passer au filtre suivant
         filterChain.doFilter(request, response);
     }
 }

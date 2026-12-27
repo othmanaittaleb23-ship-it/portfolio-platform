@@ -152,6 +152,7 @@
           <button (click)="loadProfileData(); loadUsers()" class="btn-outline btn-outline--sm">
             <i class="bi bi-arrow-clockwise"></i> Actualiser
           </button>
+          <p>Nombre de messages : {{ messages().length }}</p>
         </div>
 
         <!-- GRILLE DES CARTES STATISTIQUES -->
@@ -234,10 +235,10 @@
             </div>
 
             <div class="admin-messages-list">
-              <div *ngFor="let m of messages().slice(0, 3)" class="admin-msg-item" [class.admin-msg-item--unread]="!m.read">
+              <div *ngFor="let m of messages().slice(0, 3)" class="admin-msg-item" [class.admin-msg-item--unread]="!m.is_read">
                 <div class="admin-msg-item__top">
                   <strong>{{ m.name }}</strong>
-                  <span class="admin-msg-item__date">{{ m.date }}</span>
+                  <span class="admin-msg-item__date">{{ m.created_at | date:'dd MMM yyyy, HH:mm' }}</span>
                 </div>
                 <div class="admin-msg-item__subject">{{ m.subject }}</div>
                 <p class="admin-msg-item__snippet">{{ m.message }}</p>
@@ -245,7 +246,7 @@
                   <a [href]="'mailto:' + m.email" class="admin-mini-btn">
                     <i class="bi bi-reply"></i> Répondre
                   </a>
-                  <button *ngIf="!m.read" (click)="markMessageRead(m.id)" class="admin-mini-btn">
+                  <button *ngIf="!m.is_read" (click)="markMessageRead(m.id)" class="admin-mini-btn">
                     <i class="bi bi-check2"></i> Marquer lu
                   </button>
                 </div>
@@ -444,19 +445,19 @@
             <div class="admin-form__row">
               <div class="admin-form__group">
                 <label class="admin-form__label">ID VIDÉO YOUTUBE (OPTIONNEL)</label>
-                <input type="text" [(ngModel)]="projectForm.youtubeVideoId" name="pYoutube" class="admin-form__input" placeholder="ex: dQw4w9WgXcQ (ID uniquement)">
+                <input type="text" [(ngModel)]="projectForm.youtube_video_id" name="pYoutube" class="admin-form__input" placeholder="ex: dQw4w9WgXcQ (ID uniquement)">
                 <span class="admin-form__hint">Extrait de l'URL : https://youtu.be/<strong>[ID]</strong></span>
               </div>
 
               <div class="admin-form__group">
                 <label class="admin-form__label">LIEN GITHUB</label>
-                <input type="url" [(ngModel)]="projectForm.githubUrl" name="pGithub" class="admin-form__input" placeholder="https://github.com/...">
+                <input type="url" [(ngModel)]="projectForm.github_url" name="pGithub" class="admin-form__input" placeholder="https://github.com/...">
               </div>
             </div>
 
             <div class="admin-form__group">
               <label class="admin-form__label">LIEN LIVE DÉMO (OPTIONNEL)</label>
-              <input type="url" [(ngModel)]="projectForm.demoUrl" name="pDemo" class="admin-form__input" placeholder="https://demo.example.com">
+              <input type="url" [(ngModel)]="projectForm.demo_url" name="pDemo" class="admin-form__input" placeholder="https://demo.example.com">
             </div>
 
             <div class="admin-form__actions">
@@ -497,10 +498,10 @@
                   </div>
                 </td>
                 <td>
-                  <span *ngIf="p.youtubeVideoId" class="badge badge--success">
+                  <span *ngIf="p.youtube_video_id" class="badge badge--success">
                     <i class="bi bi-youtube"></i> Vidéo liée
                   </span>
-                  <span *ngIf="!p.youtubeVideoId" class="badge badge--muted">
+                  <span *ngIf="!p.youtube_video_id" class="badge badge--muted">
                     Sans vidéo
                   </span>
                 </td>
@@ -651,6 +652,7 @@
            ONGLET 5 : BOÎTE DE RÉCEPTION (MESSAGES)
            ============================================== -->
       <section *ngIf="activeTab === 'messages'" class="admin-tab-pane">
+        <pre>Debug: {{ messages() | json }}</pre>
         
         <div class="admin-pane-header">
           <div>
@@ -665,11 +667,11 @@
         </div>
 
         <div class="admin-messages-inbox">
-          <div *ngFor="let m of messages()" class="admin-card admin-inbox-item" [class.admin-inbox-item--unread]="!m.read">
+          <div *ngFor="let m of messages()" class="admin-card admin-inbox-item" [class.admin-inbox-item--unread]="!m.is_read">
             
             <div class="admin-inbox-item__header">
               <div class="admin-inbox-item__sender">
-                <span class="admin-inbox-item__avatar">{{ m.name.substring(0, 2).toUpperCase() }}</span>
+                <span class="admin-inbox-item__avatar">{{ (m.name || '??').substring(0, 2).toUpperCase() }}</span>
                 <div>
                   <h4 class="admin-inbox-item__name">{{ m.name }}</h4>
                   <a [href]="'mailto:' + m.email" class="admin-inbox-item__email">{{ m.email }}</a>
@@ -677,8 +679,8 @@
               </div>
 
               <div class="admin-inbox-item__meta">
-                <span *ngIf="!m.read" class="badge badge--accent">NOUVEAU</span>
-                <span class="admin-inbox-item__date">{{ m.date }}</span>
+                <span *ngIf="!m.is_read" class="badge badge--accent">NOUVEAU</span>
+                <span class="admin-inbox-item__date">{{ m.created_at | date:'dd MMM yyyy, HH:mm' }}</span>
               </div>
             </div>
 
@@ -696,7 +698,7 @@
               </a>
 
               <div class="admin-inbox-item__subactions">
-                <button *ngIf="!m.read" (click)="markMessageRead(m.id)" class="btn-outline admin-mini-btn">
+                <button *ngIf="!m.is_read" (click)="markMessageRead(m.id)" class="btn-outline admin-mini-btn">
                   <i class="bi bi-check2"></i> Marquer comme lu
                 </button>
                 <button (click)="deleteMessage(m.id)" class="admin-action-btn admin-action-btn--delete" title="Supprimer le message">

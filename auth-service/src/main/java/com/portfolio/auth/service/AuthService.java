@@ -32,7 +32,7 @@ public class AuthService {
                 .lastName(request.getLastName())
                 .email(request.getEmail())
                 .password(passwordEncoder.encode(request.getPassword()))
-                .role(request.getRole() != null ? request.getRole() : Role.ROLE_VISITOR)
+                .role(Role.ROLE_VISITOR)
                 .enabled(true)
                 .build();
 

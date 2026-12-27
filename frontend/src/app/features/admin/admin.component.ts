@@ -1,15 +1,17 @@
-import { Component, OnInit, inject } from '@angular/core';
+import { Component, OnInit, inject, signal, ChangeDetectorRef} from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { FormsModule } from '@angular/forms';
 import { Router, RouterLink } from '@angular/router';
-import { AdminAuthService } from '../../core/services/admin-auth.service'; // Gardé pour l'état local
-import { AuthApiService } from '../../core/services/auth-api.service'; // Ajouté pour l'API
+import { AdminAuthService } from '../../core/services/admin-auth.service';
+import { AuthApiService } from '../../core/services/auth-api.service';
 import { ProjectService, Project } from '../../core/services/project.service';
 import { BlogDataService, BlogPost } from '../../core/services/blog-data.service';
 import { HomeDataService, ProfileData } from '../../core/services/home-data.service';
-import { ContactMessageService, ContactMessage } from '../../core/services/contact-message.service';
+import { ContactMessageService } from '../../core/services/contact-message.service';
 import { UserAuthService, User } from '../../core/services/user-auth.service';
 import { MediaApiService } from '../../core/services/media-api.service';
+import { ContactApiService, ContactMessage } from '../../core/services/contact-api.service';
+
 
 type AdminTab = 'dashboard' | 'profile' | 'projects' | 'blog' | 'messages' | 'users';
 
@@ -21,50 +23,33 @@ type AdminTab = 'dashboard' | 'profile' | 'projects' | 'blog' | 'messages' | 'us
   styleUrl: './admin.component.scss'
 })
 export class AdminComponent implements OnInit {
-  // Services locaux (conservés pour l'instant)
   authService = inject(AdminAuthService);
   userAuthService = inject(UserAuthService);
   projectService = inject(ProjectService);
   blogService = inject(BlogDataService);
   homeService = inject(HomeDataService);
-  contactService = inject(ContactMessageService);
+  contactApi = inject(ContactApiService);
   mediaApi = inject(MediaApiService);
-  uploadedImageUrl: string | null = null;
-
-  // Nouveau service API
   authApi = inject(AuthApiService);
   private router = inject(Router);
+  private cdr = inject(ChangeDetectorRef);
 
-  // Authentification Admin
+  uploadedImageUrl: string | null = null;
   passwordInput: string = '';
-  emailInput: string = 'admin@portfolio.com'; // L'email de l'admin en base
+  emailInput: string = 'admin@portfolio.com';
   loginError: boolean = false;
-  isLoading: boolean = false; // <-- Ajouté pour le feedback
-
-  // Onglet actif
+  isLoading: boolean = false;
   activeTab: AdminTab = 'dashboard';
-
-  // Notifications de feedback
   toastMessage: string | null = null;
   toastType: 'success' | 'error' = 'success';
 
-  // Données Profil
   profileForm: ProfileData = {
-    fullName: '',
-    title: '',
-    specialties: [],
-    bio: '',
-    github: '',
-    linkedin: '',
-    email: '',
-    location: '',
-    status: '',
-    openness: ''
+    fullName: '', title: '', specialties: [], bio: '',
+    github: '', linkedin: '', email: '', location: '', status: '', openness: ''
   };
   specialtiesInput: string = '';
 
-  // Données Projets
-  projects = this.projectService.getProjectsSignal();
+  projects = signal<Project[]>([]);
   isEditingProject: boolean = false;
   editingProjectId: number | null = null;
   projectForm: {
@@ -72,18 +57,49 @@ export class AdminComponent implements OnInit {
     category: string;
     description: string;
     technologies: string;
-    githubUrl: string;
-    demoUrl: string;
-    youtubeVideoId: string;
+    github_url: string;
+    demo_url: string;
+    youtube_video_id: string;
   } = {
-    title: '',
-    category: '',
-    description: '',
-    technologies: '',
-    githubUrl: '',
-    demoUrl: '',
-    youtubeVideoId: ''
+    title: '', category: '', description: '', technologies: '',
+    github_url: '', demo_url: '', youtube_video_id: ''
   };
+
+  posts = this.blogService.getPosts();
+  isEditingPost: boolean = false;
+  editingPostId: number | null = null;
+  postForm: { title: string; category: string; readTime: string; summary: string; content: string; } = {
+    title: '', category: 'Architecture & DevOps', readTime: '5 min', summary: '', content: ''
+  };
+
+  messages = signal<ContactMessage[]>([]);
+  users: User[] = [];
+
+  ngOnInit(): void {
+    this.authService.isAuthenticated.set(this.authApi.isAuthenticated() && this.authApi.isAdmin());
+    this.loadProfileData();
+    this.loadUsers();
+    this.loadProjects();
+    this.loadMessages();
+  }
+
+  loadMessages(): void {
+  this.contactApi.getMessages().subscribe({
+    next: (data: ContactMessage[]) => {
+      console.log('Messages reçus:', data);
+      this.messages.set(data);
+      this.cdr.detectChanges(); // <-- FORCE LA MISE À JOUR DU TEMPLATE
+    },
+    error: (err: any) => console.error('Erreur chargement messages', err)
+  });
+}
+
+  loadProjects(): void {
+    this.projectService.getProjects().subscribe({
+      next: (data) => this.projects.set(data),
+      error: (err) => console.error('Erreur chargement projets', err)
+    });
+  }
 
   onFileSelected(event: any): void {
   const file: File = event.target.files[0];
@@ -91,7 +107,6 @@ export class AdminComponent implements OnInit {
     this.mediaApi.uploadFile(file).subscribe({
       next: (response) => {
         this.uploadedImageUrl = response.url;
-        // Mettre à jour le profil avec l'URL de l'image
         this.homeService.updateProfile({ profileImageUrl: response.url });
         this.showToast('Photo de profil mise à jour !');
       },
@@ -103,51 +118,15 @@ export class AdminComponent implements OnInit {
   }
 }
 
-  // Données Blog
-  posts = this.blogService.getPosts();
-  isEditingPost: boolean = false;
-  editingPostId: number | null = null;
-  postForm: {
-    title: string;
-    category: string;
-    readTime: string;
-    summary: string;
-    content: string;
-  } = {
-    title: '',
-    category: 'Architecture & DevOps',
-    readTime: '5 min',
-    summary: '',
-    content: ''
-  };
-
-  // Messages de contact
-  messages = this.contactService.getMessages();
-
-  // Utilisateurs
-  users: User[] = [];
-
-  ngOnInit(): void {
-    // Vérifie que l'utilisateur a un JWT valide ET le rôle ROLE_ADMIN
-    this.authService.isAuthenticated.set(this.authApi.isAuthenticated() && this.authApi.isAdmin());
-
-    this.loadProfileData();
-    this.loadUsers();
-  }
-
   showToast(message: string, type: 'success' | 'error' = 'success'): void {
     this.toastMessage = message;
     this.toastType = type;
-    setTimeout(() => {
-      this.toastMessage = null;
-    }, 3500);
+    setTimeout(() => { this.toastMessage = null; }, 3500);
   }
 
-  // --- Authentification Admin (API) ---
   onLogin(): void {
     this.loginError = false;
     this.isLoading = true;
-
     this.authApi.login(this.emailInput, this.passwordInput).subscribe({
       next: (response) => {
         this.isLoading = false;
@@ -155,7 +134,6 @@ export class AdminComponent implements OnInit {
           this.authService.isAuthenticated.set(true);
           this.passwordInput = '';
           this.showToast('Bienvenue dans votre console administrateur !');
-          console.log('Token JWT reçu :', response.token);
         } else {
           this.authApi.logout();
           this.loginError = true;
@@ -165,7 +143,6 @@ export class AdminComponent implements OnInit {
       error: (err) => {
         this.isLoading = false;
         this.loginError = true;
-        console.error('Erreur de connexion', err);
         this.showToast('Email ou mot de passe incorrect.', 'error');
       }
     });
@@ -178,7 +155,6 @@ export class AdminComponent implements OnInit {
     this.router.navigate(['/login']);
   }
 
-  // --- Gestion Profil ---
   loadProfileData(): void {
     const current = this.homeService.getProfile();
     this.profileForm = { ...current };
@@ -186,31 +162,19 @@ export class AdminComponent implements OnInit {
   }
 
   saveProfile(): void {
-    const specs = this.specialtiesInput
-      .split(',')
-      .map(s => s.trim())
-      .filter(s => s.length > 0);
-
-    this.homeService.updateProfile({
-      ...this.profileForm,
-      specialties: specs
-    });
-
-    this.showToast('Profil et informations de Hero mis à jour avec succès !');
+    const specs = this.specialtiesInput.split(',').map(s => s.trim()).filter(s => s.length > 0);
+    this.homeService.updateProfile({ ...this.profileForm, specialties: specs });
+    this.showToast('Profil mis à jour !');
   }
 
-  // --- Gestion Projets (CRUD) ---
   openNewProjectModal(): void {
     this.isEditingProject = true;
     this.editingProjectId = null;
     this.projectForm = {
-      title: '',
-      category: '',
-      description: '',
+      title: '', category: '', description: '',
       technologies: 'Spring Boot, Angular, PostgreSQL, Docker',
-      githubUrl: 'https://github.com/othmanaittaleb23-ship-it',
-      demoUrl: '',
-      youtubeVideoId: ''
+      github_url: 'https://github.com/othmanaittaleb23-ship-it',
+      demo_url: '', youtube_video_id: ''
     };
   }
 
@@ -222,9 +186,9 @@ export class AdminComponent implements OnInit {
       category: p.category,
       description: p.description,
       technologies: p.technologies.join(', '),
-      githubUrl: p.githubUrl || '',
-      demoUrl: p.demoUrl || '',
-      youtubeVideoId: p.youtubeVideoId || ''
+      github_url: p.github_url || '',
+      demo_url: p.demo_url || '',
+      youtube_video_id: p.youtube_video_id || ''
     };
   }
 
@@ -234,42 +198,38 @@ export class AdminComponent implements OnInit {
       return;
     }
 
-    const techArray = this.projectForm.technologies
-      .split(',')
-      .map(t => t.trim())
-      .filter(t => t.length > 0);
+    const techArray = this.projectForm.technologies.split(',').map(t => t.trim()).filter(t => t.length > 0);
+
+    const payload: any = {
+      title: this.projectForm.title,
+      category: this.projectForm.category,
+      description: this.projectForm.description,
+      technologies: techArray,
+      github_url: this.projectForm.github_url || null,
+      demo_url: this.projectForm.demo_url || null,
+      youtube_video_id: this.projectForm.youtube_video_id || null,
+      is_featured: false
+    };
 
     if (this.editingProjectId) {
-      this.projectService.updateProject(this.editingProjectId, {
-        title: this.projectForm.title,
-        category: this.projectForm.category,
-        description: this.projectForm.description,
-        technologies: techArray,
-        githubUrl: this.projectForm.githubUrl || undefined,
-        demoUrl: this.projectForm.demoUrl || undefined,
-        youtubeVideoId: this.projectForm.youtubeVideoId || undefined
+      this.projectService.updateProject(this.editingProjectId, payload).subscribe({
+        next: () => { this.showToast('Projet mis à jour !'); this.loadProjects(); this.isEditingProject = false; },
+        error: (err) => { console.error(err); this.showToast('Erreur lors de la mise à jour.', 'error'); }
       });
-      this.showToast('Projet mis à jour avec succès !');
     } else {
-      this.projectService.addProject({
-        title: this.projectForm.title,
-        category: this.projectForm.category,
-        description: this.projectForm.description,
-        technologies: techArray,
-        githubUrl: this.projectForm.githubUrl || undefined,
-        demoUrl: this.projectForm.demoUrl || undefined,
-        youtubeVideoId: this.projectForm.youtubeVideoId || undefined
+      this.projectService.addProject(payload).subscribe({
+        next: () => { this.showToast('Nouveau projet ajouté !'); this.loadProjects(); this.isEditingProject = false; },
+        error: (err) => { console.error(err); this.showToast('Erreur lors de l\'ajout.', 'error'); }
       });
-      this.showToast('Nouveau projet ajouté avec succès !');
     }
-
-    this.isEditingProject = false;
   }
 
   deleteProject(id: number): void {
-    if (confirm('Êtes-vous sûr de vouloir supprimer définitivement ce projet ?')) {
-      this.projectService.deleteProject(id);
-      this.showToast('Projet supprimé.');
+    if (confirm('Êtes-vous sûr de vouloir supprimer ce projet ?')) {
+      this.projectService.deleteProject(id).subscribe({
+        next: () => { this.showToast('Projet supprimé.'); this.loadProjects(); },
+        error: (err) => { console.error(err); this.showToast('Erreur lors de la suppression.', 'error'); }
+      });
     }
   }
 
@@ -277,6 +237,7 @@ export class AdminComponent implements OnInit {
     this.isEditingProject = false;
     this.editingProjectId = null;
   }
+
 
   // --- Gestion Blog (CRUD + Modération) ---
   openNewPostModal(): void {
@@ -359,17 +320,21 @@ export class AdminComponent implements OnInit {
   }
 
   // --- Gestion Messages de Contact ---
-  markMessageRead(id: string): void {
-    this.contactService.markAsRead(id);
-    this.showToast('Message marqué comme lu.');
-  }
+  markMessageRead(id: number): void {
+  this.contactApi.markAsRead(id).subscribe({
+    next: () => { this.showToast('Message marqué comme lu.'); this.loadMessages(); },
+    error: (err: any) => { console.error(err); this.showToast('Erreur.', 'error'); }
+  });
+}
 
-  deleteMessage(id: string): void {
-    if (confirm('Supprimer ce message de contact ?')) {
-      this.contactService.deleteMessage(id);
-      this.showToast('Message supprimé.');
-    }
+deleteMessage(id: number): void {
+  if (confirm('Supprimer ce message ?')) {
+    this.contactApi.deleteMessage(id).subscribe({
+      next: () => { this.showToast('Message supprimé.'); this.loadMessages(); },
+      error: (err: any) => { console.error(err); this.showToast('Erreur suppression.', 'error'); }
+    });
   }
+}
 
   // --- Gestion Utilisateurs ---
   loadUsers(): void {
@@ -394,6 +359,6 @@ export class AdminComponent implements OnInit {
   }
 
   get unreadMessagesCount(): number {
-    return this.contactService.getUnreadCount();
-  }
+  return this.messages().filter((m: ContactMessage) => !m.is_read).length;
+}
 }
